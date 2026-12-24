@@ -1,17 +1,32 @@
 # Campus Placement Notice Extractor
 
-Day 1 setup repository for the **Campus Placement Notice Extractor** SynKup AI project (**Extract** track).
+Hybrid AI extractor (`v1.0`) for the **Campus Placement Notice Extractor** SynKup project (**Extract** track). Turns messy campus placement notices (`.txt`) into structured JSON with explicit missing-value flags — using `gemini-3.5-flash-lite`, Pydantic schema validation, and deterministic Python grounding rules.
 
 ## Project Structure
 
 ```text
 synkup-deploy-ai-vivek-shukla/
+├── .github/workflows/ci.yml  # GitHub Actions CI (runs pytest -v on every push)
+├── 01-inputs/                # 5 anonymized real placement notices
 ├── data/
-│   └── private/        # Local private files (ignored by Git)
-├── tests/
-│   └── test_smoke.py   # Basic smoke test
-├── .env                # Local secrets (ignored by Git)
-├── .env.example        # Template for environment variables
+│   ├── dirty/                # 6 broken variants for edge/failure testing
+│   └── private/              # Local unedited originals (ignored by Git)
+├── docs/                     # spec, design, findings, decisions, test-plan, demo
+├── evals/                    # cases.jsonl, score.py, golden/ worked examples
+├── exercises/other.py        # Day 19 peer code trace
+├── outputs/                  # Saved raw outputs, timing & cost benchmark logs
+├── scripts/                  # extract_v0.py (Day 3), bench_d24.py (Day 24)
+├── src/                      # extract.py, prompt.txt, prompt_compact.txt
+├── tests/                    # test_smoke, test_spec, test_extract, test_evals, test_hardening
+├── weekly/                   # week-01.md through week-06.md
+├── CHANGELOG.md
+├── DIFFERENCES.md
+├── FOUND.md
+├── HARDENING.md
+├── run.log
+├── pytest.ini
+├── .env                      # Local secrets (ignored by Git)
+├── .env.example              # Key name only (no value)
 ├── .gitignore
 ├── requirements.txt
 ├── SYNKUP.md
