@@ -56,3 +56,25 @@ Rewritten from broad phrases into exact input → expected output contracts (no 
    - **Expected output:** `internship_stipend` contains `"7,500"`, `traineeship_stipend` contains `"20,000"`, `fte_ctc` contains `"9,00,000"`, `is_conditional_fte` is `true`, and `"conditional_fte_offer"` is in `flags`.
    - **Proves it false:** Returning only `"INR 9,00,000 per annum"` or setting `is_conditional_fte` to `false`.
    - **Test:** `tests/test_spec.py::test_conditional_multistage_offer_preserved`
+
+## Boundaries
+
+**Decision the tool will NOT make:** The tool reports extracted eligibility criteria (degrees, batches, branches, CGPA/percentage cutoffs). **It does not decide who is eligible to apply.** That decision belongs to the **Placement Cell coordinator** and the **hiring company's recruiter**.
+
+### IN SCOPE
+- Extract core fields (`company_name`, `job_role`, `employment_type`, `internship_stipend`, `internship_duration`, `traineeship_stipend`, `fte_ctc`, `is_conditional_fte`, `bond_amount`, `location`, `eligibility`, `application_deadline`, `onboarding_date`, `application_link`) from plain-text (`.txt`) placement notices into JSON / table format.
+- Flag missing or unusual terms (e.g., `salary_missing`, `missing_application_deadline`, `conditional_fte_offer`, `multi_stage_compensation`, `unresolved_link_placeholder`).
+- Report raw eligibility cutoffs (such as minimum CGPA or `70%` throughout) without evaluating any student's marks against them.
+- Track token usage and estimated cost in `₹` per API call.
+
+### OUT OF SCOPE
+- **Deciding student eligibility** — *Reason:* Eligibility rules depend on university/recruiter exceptions and private student records. *Revisit if:* The Placement Cell provides verified rules and explicitly approves an eligibility-checking workflow.
+- **Direct PDF/OCR upload pipeline *(moved from IN SCOPE — not needed for a 3-minute demo)*** — *Reason:* Anonymized `.txt` files already prove extraction quality and error handling without adding fragile OCR/PDF dependencies to the demo. *Revisit if:* The owner needs batch drag-and-drop processing of scanned PDF notices after v1.0.
+- **Automatic application submission or calendar reminders** — *Reason:* Submitting forms or emailing students creates real-world risk if an extracted deadline or link is wrong. *Revisit if:* Extraction accuracy and human review sign-off are proven over a full placement cycle.
+
+### PROVISIONAL
+- **JSON status for absent fields (`null` vs. `"not_provided"`):** Currently using `null` in `tests/test_spec.py` (Day 7) and `"not_provided"` in `evals/golden/` (Day 6); will align to one convention before Day 11 implementation.
+- **Splitting `job_role` into `entry_role` and `post_training_role`:** Currently kept as one string; may split if downstream sorting requires separate columns.
+- **Separating `required_skills` from `eligibility` (EPAM-style JDs):** Provisional decision is to keep formal degree/batch/CGPA in `eligibility` and technical skills in `required_skills` once reviewed.
+
+**Tempted by, not built:** A WhatsApp bot that automatically forwards extracted notices to students and pings them 24 hours before each deadline (skipped so we focus on accurate, audited extraction first).
