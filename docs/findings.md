@@ -198,4 +198,4 @@ Ran `01-inputs/input_01_secpod.txt` **5 times** on `gemini-3.5-flash-lite` (raw 
 2. **What I would change:** I would call `load_dotenv()` before `os.getenv("GEMINI_API_KEY")` and move `seen.add(h)` to **after** `extract_notice()` succeeds without `api_key_missing` / `shape_invalid`, so failed notices aren't permanently skipped on rerun.
 3. **What I do not understand:** In `run_batch()` (line 99), why is `h` added to `seen` before `extract_notice()` runs—is skipping failed notices on retry intentional (to avoid re-billing on broken inputs), or an oversight?
 
-- **GitHub issue link:** *(TODO — open an issue on `https://github.com/monika7scripts/synkup-deploy-ai-monika-negi/issues/new` with sentence #3 above and paste the issue URL here.)*
+- **GitHub issue link:** https://github.com/monika7scripts/synkup-deploy-ai-monika-negi/issues/1
