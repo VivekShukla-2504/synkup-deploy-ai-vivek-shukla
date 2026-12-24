@@ -111,6 +111,11 @@ async def api_extract_file(request: Request) -> JSONResponse:
 
     filename = getattr(upload, "filename", "uploaded.txt") or "uploaded.txt"
     raw = await upload.read()
+    if len(raw) > 10 * 1024 * 1024:
+        return JSONResponse(
+            {"flag": "input_too_long", "error": "File is larger than 10 MB. Please upload a smaller notice."},
+            status_code=400,
+        )
 
     if filename.lower().endswith(".pdf"):
         try:
@@ -150,7 +155,10 @@ async def api_extract_file(request: Request) -> JSONResponse:
 
 
 async def api_export_csv(request: Request) -> Response:
-    body = await request.json()
+    try:
+        body = await request.json()
+    except Exception:
+        return JSONResponse({"error": "Invalid JSON body."}, status_code=400)
     rows = body.get("rows") or []
     buf = io.StringIO()
     writer = csv.DictWriter(buf, fieldnames=CSV_KEYS)

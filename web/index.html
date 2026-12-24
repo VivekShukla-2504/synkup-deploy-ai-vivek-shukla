@@ -801,6 +801,12 @@
       document.getElementById("char-lbl").textContent = `${ta.value.length.toLocaleString()} / 40,000 chars`;
     };
     ta.addEventListener("input", updateMeta);
+    ta.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("extract-btn").click();
+      }
+    });
 
     document.getElementById("clear-btn").onclick = () => {
       ta.value = ""; currentSource = "Pasted notice"; updateMeta();
@@ -999,17 +1005,22 @@
     }
 
     async function exportCsv(rows) {
-      const res = await fetch("/api/export-csv", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ rows }),
-      });
-      const blob = await res.blob();
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = rows.length > 1 ? "placement_notices_batch.csv" : "placement_notice.csv";
-      a.click();
-      toast("CSV downloaded");
+      try {
+        const res = await fetch("/api/export-csv", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ rows }),
+        });
+        if (!res.ok) { toast("CSV export failed — please retry"); return; }
+        const blob = await res.blob();
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = rows.length > 1 ? "placement_notices_batch.csv" : "placement_notice.csv";
+        a.click();
+        toast("CSV downloaded");
+      } catch (e) {
+        toast("Network error while exporting CSV");
+      }
     }
 
     // Batch Dropzone
