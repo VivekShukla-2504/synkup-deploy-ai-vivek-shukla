@@ -40,3 +40,19 @@
    - **Source line:** `Note: Is role ke liye apply karna zaroori hai, aur final stipend interview ke baad confirm hoga.`
    - **Model answer:** `"internship_stipend": "₹25,000 per month"`, `"flags": []`
    - **Why it looked right:** Matched the English `*Stipend:*` line cleanly while silently ignoring the Hinglish caveat below it.
+
+---
+
+## Day 20 PR Review — Candidate Minimal Patch (`patch-check` branch, `99dd264`)
+
+- **Symptom:** On Day 15 Run 5 (`outputs/d15_five_runs.json`), the model returned `"•25,000 per month"` and `"•8 LPA"` instead of `"₹25,000 per month"` and `"₹8 LPA"`.
+- **Candidate patch reviewed (`origin/patch-check`):**
+  ```python
+  if output["fte_ctc"] == "•8 LPA":
+      output["fte_ctc"] = "₹8 LPA"
+  ```
+- **Trick caught:** **Special case for our single sample.** It neither checks `internship_stipend`, `traineeship_stipend`, or `bond_amount`, nor handles any other amount (like `"•12 LPA"`).
+- **Why the patch looked right:** It was 2 lines long, had zero side effects, and made the single failing SecPod `"•8 LPA"` assertion turn green.
+- **Real cause:** Model output encoding glitch replacing `₹` (`\u20b9`) with bullet `•` (`\u2022`) before numeric currency values.
+- **Test that `patch-check` fails for the real reason:** `tests/test_extract.py::test_corrupted_bullet_rupee_fixed_for_any_amount` (asserts `"•25,000 per month"` → `"₹25,000 per month"` and `"•12 LPA"` → `"₹12 LPA"`).
+- **PR decision:** **CLOSE `patch-check` PR without merging.** Replaced on `main` with `fix_corrupted_rupee()` (uses `BULLET_RUPEE_RE` across all 4 money fields whenever `₹` exists in `source_text`).

@@ -58,6 +58,14 @@ CONDITIONAL_FTE_RE = re.compile(
     r"\b(?:may be offered|based on (?:your )?performance|subject to performance|upon successful completion|pre-placement offer|ppo)\b",
     re.IGNORECASE,
 )
+BULLET_RUPEE_RE = re.compile(r"^•(?=\s*\d)")
+
+
+def fix_corrupted_rupee(val: str | None, source_text: str) -> str | None:
+    """Restore `₹` when the model substitutes bullet `•` before digits and `₹` is in the source."""
+    if isinstance(val, str) and "₹" in source_text and BULLET_RUPEE_RE.match(val.strip()):
+        return "₹" + val.strip()[1:]
+    return val
 
 
 def parse_cgpa(text: str) -> float | None:
@@ -91,6 +99,9 @@ def normalize_output(
     for key, val in list(output.items()):
         if key != "is_conditional_fte" and isinstance(val, str) and not val.strip():
             output[key] = None
+
+    for money_key in ("internship_stipend", "traineeship_stipend", "fte_ctc", "bond_amount"):
+        output[money_key] = fix_corrupted_rupee(output[money_key], source_text)
 
     if not isinstance(output["is_conditional_fte"], bool):
         output["is_conditional_fte"] = None

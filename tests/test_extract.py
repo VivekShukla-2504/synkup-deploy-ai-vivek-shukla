@@ -176,3 +176,19 @@ def test_unconditional_notice_does_not_set_conditional_fte_true():
     result = extract_notice(notice, client=_SequenceClient([fake_reply]))
     assert result["is_conditional_fte"] is None
     assert "conditional_fte_offer" not in result["flags"]
+
+
+# --- Day 20: test that the sneaky hardcoded patch-check PR fails ---
+
+
+def test_corrupted_bullet_rupee_fixed_for_any_amount():
+    """Real fix must restore `₹` for any amount/field, not just hardcoded '•8 LPA'."""
+    notice = "Example Corp notice. Stipend: ₹25,000 per month. Direct FTE CTC: ₹12 LPA."
+    fake_reply = (
+        '{"company_name": "Example Corp", '
+        '"internship_stipend": "•25,000 per month", '
+        '"fte_ctc": "•12 LPA"}'
+    )
+    result = extract_notice(notice, client=_SequenceClient([fake_reply]))
+    assert result["internship_stipend"] == "₹25,000 per month"
+    assert result["fte_ctc"] == "₹12 LPA"
