@@ -26,3 +26,13 @@
 - Screen + voice only — **keep `.env`, API keys, `data/private/`, phone numbers, and marks out of the recording.**
 - Target length: `≤ 3:00` (hard limit: `3:15`).
 - **Demo video link:** *(TODO — paste signed-out-tested link on Day 29.)*
+
+## Known Limitation (From Our Own Evals — Day 27)
+
+- **Eval metric:** `internship_stipend` **fails 2 of 8** exact-match cases (`6/8` in `evals/score.py`, `outputs/d18_preds.json`); `fte_ctc` fails **1 of 8** (`7/8`).
+- **Input (`c2_aihifusion_normal`):** `01-inputs/input_04_aihifusion.txt` — `"Stipend: 25,823/- per Month (CTC)"`
+- **Wrong / mismatched output:** `"25,823/- per Month"` *(dropped the `(CTC)` qualifier; similarly on `c3_unlox_normal`, it returned `"₹18,000 per month + Up to ₹12,000 performance-based incentives"` instead of `"₹18,000 per month"`).*
+- **Why it happens:** Free-text stipend fields have no strict normalization or separate `stipend_notes` / `incentives` column, so the model inconsistently includes or trims parenthetical terms.
+- **What a fix takes:** Split compensation into structured numeric + qualifier fields (`stipend_amount_inr`, `incentives_text`, `salary_basis`) and score numeric values separately from qualifier text.
+- **How the tool stays safe today:** It never invents a missing salary (`salary_missing` flag enforced by code), preserves raw text instead of rounding/guessing numbers, and recommends human review of any multi-stage or incentive-linked stipend before publishing to students.
+- **Owner's reaction:** *(TODO — show this limitation to your Placement Cell coordinator / stand-in and record their reaction here.)*

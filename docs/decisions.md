@@ -37,3 +37,33 @@
 - `onboarding_date` — **small model**: Kept separate from application deadlines.
 - `application_link` — **small model + rule**: Regex URL fallback captures explicit `https://` links; rule flags bare `LINK` placeholders.
 - `flags` — **rule**: Deterministic Python checks (`salary_missing`, `missing_application_deadline`, `conditional_fte_offer`, `multi_stage_compensation`, `unresolved_link_placeholder`, `shape_invalid`).
+
+## Handover Standard — Top 3 Revisit Conditions, Reversals & Open Question Owners (Day 27)
+
+### Top 3 Decisions & "Revisit If"
+1. **D-01 — Structured multi-stage compensation fields** (instead of one flat `salary` string)
+   - *Revisit if:* Downstream consumers need a single sortable numeric column (then add parsed `fte_ctc_min_inr` / `fte_ctc_max_inr` alongside verbatim text).
+2. **D-02 — JSON `null` + explicit flag for absent fields** (instead of `"not_provided"` string)
+   - *Revisit if:* The Placement Cell imports directly into Google Sheets/Excel and prefers a human-readable `"Not provided"` string at export time.
+3. **D-04 — Plain-text `.txt` inputs for v1.0** (PDF/OCR pipeline moved out of scope)
+   - *Revisit if:* The owner processes 20+ scanned PDF notices per week and approves adding a PDF/OCR ingestion step.
+
+### Reversals Log
+- **Day 10:** Reversed `"not_provided"` strings inside JSON data fields (from Day 6 `evals/golden/` drafts) to **JSON `null` + explicit flag** so `tests/test_spec.py` and programmatic checks stay unambiguous.
+- **Day 11:** Reversed default model from **`gemini-2.5-flash`** to **`gemini-3.5-flash-lite`** after the live API returned `404 NOT_FOUND` for new users.
+- **Day 20:** Rejected candidate hardcoded patch (`origin/patch-check`, `99dd264`: `if output["fte_ctc"] == "•8 LPA"`) and replaced it with general `fix_corrupted_rupee()` across all 4 money fields (`49fc6d3`).
+
+### Open Questions & Owners
+| Open Question | Owner |
+| :--- | :--- |
+| Should we split `stipend_amount_inr` and `incentives_text` to raise `internship_stipend` from `6/8` to `8/8`? | Vivek Shukla (developer) + Placement Cell Coordinator |
+| Should `onboarding_date` appear in the final student-facing table? | Placement Cell Coordinator |
+| Should `evals/golden/*.json` be migrated from `"not_provided"` to `null`? | Vivek Shukla (developer) |
+| Do we need Hindi/Devanagari notice support in v1.1? | Placement Cell Coordinator |
+
+## Read-back
+
+- **Cohort member name:** *(TODO — ask a cohort member to read this file and restate 3 of your choices above in their own words, with their name.)*
+- **Choice 1 (in their words):** *(pending)*
+- **Choice 2 (in their words):** *(pending)*
+- **Choice 3 (in their words):** *(pending)*
