@@ -78,3 +78,36 @@ Rewritten from broad phrases into exact input → expected output contracts (no 
 - **Separating `required_skills` from `eligibility` (EPAM-style JDs):** Provisional decision is to keep formal degree/batch/CGPA in `eligibility` and technical skills in `required_skills` once reviewed.
 
 **Tempted by, not built:** A WhatsApp bot that automatically forwards extracted notices to students and pings them 24 hours before each deadline (skipped so we focus on accurate, audited extraction first).
+
+## Failure behaviour
+
+Every row uses one of three allowed responses: `reject`, `partial with a flag`, or `retry`.
+
+| Trigger | Response | What the caller sees | Flag |
+| :--- | :--- | :--- | :--- |
+| File is not a valid input (wrong extension, unreadable encoding, or empty file) | `reject` | Short error message naming the file and asking for a non-empty UTF-8 `.txt` notice; no API call is made. | `invalid_input_file` |
+| A field does not parse (e.g., ambiguous date or non-numeric salary range) | `partial with a flag` | Valid fields are returned normally; the unparsed field stays `null` (with the raw snippet noted for review) and a warning is shown. | `field_parse_error` |
+| Model API is down (timeout / 5xx error) | `retry` | Retries up to 2 times with exponential backoff; if still failing, stops and shows `"Model service unavailable — please try again later."` | `api_unavailable` |
+| API returns `429` (too many requests) | `retry` | Waits using backoff and retries up to 2 times; if still rate-limited, returns `"Rate limit reached — please wait and rerun."` | `rate_limited_429` |
+| JSON is invalid or cut off | `retry` | Strips Markdown fences if present; if still invalid JSON, retries once with a stricter JSON reminder, then returns raw text warning for review. | `invalid_json_response` |
+| Input is longer than the model context limit | `reject` | No API call is made; caller sees `"Notice is too long to process in one call — shorten or split the file."` | `input_too_long` |
+
+## Model plan
+
+- **Model:** `gemini-2.5-flash` (via `google-genai` SDK; configurable through `GEMINI_MODEL` in `.env`).
+- **Measured tokens & `₹` per input** *(from Day 3 `outputs/extract_v0_usage.csv`, 3 real notices)*:
+  - Average input tokens: **~651 tokens/notice** (`260`, `783`, `911`; total `1,954`).
+  - Average output tokens: **~127 tokens/notice** (`127`, `139`, `116`; total `382`).
+  - Estimated paid-tier reference cost (`$0.30/1M` in, `$2.50/1M` out, `USD/INR = 84.0`): **~₹0.043 per notice** (`₹0.129461` total for 3 calls; **₹0 actual charge** on Google AI Studio Free Tier).
+- **What can be reused between calls (cache):**
+  - Cache key = `SHA-256(notice_text + prompt_version + model_name)` stored locally so re-running an unchanged notice skips the API call and avoids duplicate cost.
+  - Reuse the exact prompt instructions template across every notice in a batch.
+- **What a rule (code) can handle instead of the model:**
+  - Input validation (`.txt` extension, non-empty UTF-8, max character limit).
+  - Stripping Markdown ```` ```json ... ``` ```` code fences before `json.loads()`.
+  - Extracting exact URLs (`https://...`), email addresses, and obvious exact dates.
+  - Verifying `salary_missing` / `missing_application_deadline` flags against empty/`null` output fields.
+  - Detecting duplicate runs via input hash.
+- **Cost cap per run:**
+  - Hard cap: **₹2.00 per batch run** (estimated paid-tier reference pricing; **₹0.50 max per single notice**).
+  - Max **2 retries** per failed call so a broken API or bad input cannot loop endlessly or burn quota.
