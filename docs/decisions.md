@@ -67,3 +67,46 @@
 - **Choice 1 (in their words):** *(pending)*
 - **Choice 2 (in their words):** *(pending)*
 - **Choice 3 (in their words):** *(pending)*
+
+---
+
+## Closing Page (Day 30 — `v1.0`)
+
+### BUILT
+- **Hybrid Campus Placement Notice Extractor** (`src/extract.py` + `src/prompt.txt` + `src/prompt_compact.txt`) using `gemini-3.5-flash-lite`, Pydantic `model_validate_json`, deterministic grounding rules (`parse_cgpa`, `CONDITIONAL_FTE_RE`, `fix_corrupted_rupee`), SHA-256 hash-based batch deduplication (`process_batch`), all 6 hardened failure paths with short user messages (≤ 20 words), `retry_after` + backoff + jitter (max 3 tries), and safe structured logging (`run.log`).
+- **Automated tests & CI:** `25 passed, 3 xfailed` (verified locally & on a fresh GitHub clone; GitHub Actions CI green on `main`).
+- **Git security:** Full history scanned — **0 live API keys** and **0 private files** committed.
+- **Measured cost (Day 24, `n = 10`):** `₹0.011543 / input` (`₹11.54 / 1,000`, `₹115.43 / 10,000` ref paid-tier cost; **₹0** on Google AI Studio Free Tier).
+- **Eval scores (`evals/score.py`, `n = 8`):**
+  - `company_name`: **8/8**
+  - `fte_ctc`: **7/8**
+  - `internship_stipend`: **6/8**
+  - `location`: **8/8**
+  - `application_deadline`: **8/8**
+  - `is_conditional_fte`: **8/8**
+
+### GOT WRONG
+- Early Day 3 baseline wrapped JSON in Markdown fences on 3/3 calls, dropped multi-stage stipends on Recruit CRM, and stitched EPAM skills into `eligibility`.
+- Day 12 dirty run invented `is_conditional_fte: true` on `dirty_05_second_role.txt` with no conditional wording (fixed Day 17, exact-file regression test Day 21).
+- Day 15 Run 5 corrupted `₹` to bullet `•` (`•8 LPA`, `•25,000 per month`) (fixed generally Day 20 after rejecting the hardcoded `patch-check` PR).
+- `dirty_06_hinglish.txt` still drops the Hinglish caveat `"final stipend interview ke baad confirm hoga"`.
+- `internship_stipend` scores `6/8` on strict exact match due to inconsistent inclusion of `(CTC)` and incentive text.
+
+### NEXT WITH A WEEK
+1. Split compensation into numeric + qualifier fields (`stipend_amount_inr`, `incentives_text`, `salary_basis`) to push `internship_stipend` from `6/8` to `8/8`.
+2. Add a Hindi/Hinglish uncertainty keyword rule (e.g., `"confirm hoga"`, `"tentative"`, `"interview ke baad"`) that flags `stipend_unconfirmed`.
+3. Add CSV/Google Sheets export so a Placement Cell coordinator can open extracted notices directly in Excel.
+4. Build optional PDF-to-text ingestion (kept out of v1.0) once the owner confirms recurring scanned PDF volume.
+
+### STILL OPEN
+| Open Item | Owner |
+| :--- | :--- |
+| Complete Day 19 peer code trace (`exercises/other.py`) + GitHub issue link | Vivek Shukla (waiting on peer repo) |
+| Complete Day 27 `## Read-back` with a cohort member's name & 3 restated choices | Vivek Shukla (waiting on peer) |
+| Record and link Day 29 3-minute demo video (logged-out link) + owner reaction | Vivek Shukla |
+| Confirm `onboarding_date` inclusion & Hinglish notice priority for v1.1 | Placement Cell Coordinator |
+| Align `evals/golden/*.json` from `"not_provided"` strings to JSON `null` | Vivek Shukla |
+| Submit DocVault documents & `"Your Ideas Matter"` item on synKup | Vivek Shukla |
+
+### One Suggested Change to This Plan
+Replace the Day 11 default `gemini-2.5-flash` examples in starter docs/guides with a quick note to check available Free Tier models and RPM limits (`15 RPM` on `gemini-3.5-flash-lite`) before Day 14/24 benchmarks — it saves new learners from sudden `404 NOT_FOUND` and `429 RESOURCE_EXHAUSTED` surprises mid-run.
