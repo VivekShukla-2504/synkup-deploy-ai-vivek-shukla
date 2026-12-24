@@ -30,4 +30,29 @@ Each pair is saved once in `evals/golden/` with the hand-checked expected output
 - **OPEN — Currency & salary normalization:** Should values stay verbatim (`"₹8 LPA"`, `"INR 9,00,000 per annum"`) or also include parsed numeric fields (`fte_ctc_inr_annual: 800000`)?
 - **OPEN — Conditional CTC wording:** For notices like `input_03_recruit_crm.txt` (`"may be offered"`), is a boolean `is_conditional_fte: true` enough, or should we quote the exact condition text?
 - **OPEN — Dual role titles:** For `Intern + Full-Time` or `Trainee -> Associate Software Engineer`, should `job_role` stay one combined string or split into `entry_role` and `post_training_role`?
-- **OPEN — EPAM-style skills vs. eligibility:** When a JD omits formal degree/batch criteria and lists only skills under `WHAT WE'RE LOOKING FOR`, should those skills go in a separate `required_skills` field while `eligibility` stays `not_provided`?
+- **OPEN — EPAM-style skills vs. eligibility:** When a JD omits formal degree/batch criteria and lists only skills under `WHAT WE'RE LOOKING FOR`, should those skills go in a separate `required_skills` field while `eligibility` stays `null`?
+
+## Testable Requirements (Day 7)
+
+Rewritten from broad phrases into exact input → expected output contracts (no vague adverbs):
+
+1. **Missing salary stays empty and is flagged (`Extract` track rule)**
+   - **Replaced phrase:** *"flags missing or unusual terms"*
+   - **Input:** A placement notice with no salary, stipend, or CTC text anywhere.
+   - **Expected output:** `salary` is `null` and `"salary_missing"` is present in `flags`.
+   - **Proves it false:** Returning any guessed number (e.g., `"₹6 LPA"`, `0`) or omitting `"salary_missing"` from `flags`.
+   - **Test:** `tests/test_spec.py::test_missing_salary_returns_null_and_flag`
+
+2. **Onboarding date is not treated as `application_deadline`**
+   - **Replaced phrase:** *"extracts those fields into a clean, structured table"*
+   - **Input:** `01-inputs/input_03_recruit_crm.txt` (contains `"The batch will be onboarded 5th October 2026."`, no application deadline).
+   - **Expected output:** `application_deadline` is `null`, `onboarding_date` is `"5th October 2026"`, and `"missing_application_deadline"` is present in `flags`.
+   - **Proves it false:** Setting `application_deadline` to `"5th October 2026"`.
+   - **Test:** `tests/test_spec.py::test_onboarding_date_not_used_as_deadline`
+
+3. **Conditional multi-stage offer keeps stipends and conditional flag**
+   - **Replaced phrase:** *"misread conditional offers as guaranteed packages"*
+   - **Input:** `01-inputs/input_03_recruit_crm.txt` (3-month stipend, 6-month stipend, `"may be offered... based on your performance"`).
+   - **Expected output:** `internship_stipend` contains `"7,500"`, `traineeship_stipend` contains `"20,000"`, `fte_ctc` contains `"9,00,000"`, `is_conditional_fte` is `true`, and `"conditional_fte_offer"` is in `flags`.
+   - **Proves it false:** Returning only `"INR 9,00,000 per annum"` or setting `is_conditional_fte` to `false`.
+   - **Test:** `tests/test_spec.py::test_conditional_multistage_offer_preserved`
