@@ -154,3 +154,25 @@ def test_batch_run_twice_has_no_duplicates():
         assert len(first) == 3
         assert len(second) == 3
         assert len(client.models.calls) == 3
+
+
+# --- Day 17: FOUND.md regression test ---
+
+
+def test_unconditional_notice_does_not_set_conditional_fte_true():
+    """Guard against invented is_conditional_fte: true when no conditional wording exists."""
+    notice = (
+        "SecPod FTE opportunity.\n"
+        "Role 1: Software Engineer – Python/C++ (Fresher)\n"
+        "Role 2: QA Automation Engineer – Python (CTC: ₹6 LPA)\n"
+        "Direct FTE CTC: ₹8 LPA\n"
+    )
+    fake_reply = (
+        '{"company_name": "SecPod", '
+        '"job_role": "Software Engineer / QA Automation Engineer", '
+        '"fte_ctc": "₹8 LPA", '
+        '"is_conditional_fte": true}'
+    )
+    result = extract_notice(notice, client=_SequenceClient([fake_reply]))
+    assert result["is_conditional_fte"] is None
+    assert "conditional_fte_offer" not in result["flags"]

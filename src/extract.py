@@ -54,6 +54,10 @@ CGPA_RE = re.compile(
     r"(?:(?:min(?:imum)?\s+)?cgpa\s*[:=-]?\s*(\d+(?:\.\d{1,2})?)|(\d+(?:\.\d{1,2})?)\s*cgpa\b)",
     re.IGNORECASE,
 )
+CONDITIONAL_FTE_RE = re.compile(
+    r"\b(?:may be offered|based on (?:your )?performance|subject to performance|upon successful completion|pre-placement offer|ppo)\b",
+    re.IGNORECASE,
+)
 
 
 def parse_cgpa(text: str) -> float | None:
@@ -89,6 +93,9 @@ def normalize_output(
             output[key] = None
 
     if not isinstance(output["is_conditional_fte"], bool):
+        output["is_conditional_fte"] = None
+    elif output["is_conditional_fte"] is True and not CONDITIONAL_FTE_RE.search(source_text):
+        # Guard against invented conditional FTE flags when no supporting wording exists.
         output["is_conditional_fte"] = None
 
     if output["application_link"] is None:
