@@ -678,6 +678,16 @@
         <div class="prog-track"><div class="prog-fill" id="batch-bar" style="width:0%"></div></div>
         <div class="prog-meta"><span id="batch-status">Starting...</span><span id="batch-pct">0%</span></div>
       </div>
+      <div id="batch-kpis" class="kpi-grid hidden" style="margin-top:14px;grid-template-columns:repeat(4,1fr);"></div>
+      <div id="batch-toolbar" class="hidden" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:12px 0 4px;">
+        <input id="batch-search" type="text" placeholder="Search company, role, or location..." style="flex:1;min-width:220px;border:1px solid var(--border);border-radius:9px;padding:8px 12px;font-family:inherit;font-size:0.82rem;background:var(--surface);color:var(--text);outline:none;" />
+        <div class="segmented">
+          <button class="seg-btn active" data-bf="all">All</button>
+          <button class="seg-btn" data-bf="clear">All Clear</button>
+          <button class="seg-btn" data-bf="flagged">Flagged Only</button>
+        </div>
+      </div>
+      <div id="batch-errors"></div>
       <div id="batch-table-area"></div>
     </section>
 
@@ -977,34 +987,59 @@
     bfi.onchange = () => handleBatch(bfi.files);
     document.getElementById("batch-csv-btn").onclick = () => exportCsv(batchRows);
 
-    async function handleBatch(fileList) {
-      const files = Array.from(fileList);
-      if (!files.length) return;
-      batchRows = [];
-      const prog = document.getElementById("batch-progress");
-      const bar = document.getElementById("batch-bar");
-      const st = document.getElementById("batch-status");
-      const pctEl = document.getElementById("batch-pct");
-      prog.classList.remove("hidden");
+    let batchFilter = "all";
+    let batchSort = { key: null, dir: 1 };
 
-      for (let i = 0; i < files.length; i++) {
-        const pct = Math.round((i / files.length) * 100);
-        bar.style.width = `${pct}%`; pctEl.textContent = `${pct}%`;
-        st.textContent = `Extracting ${files[i].name} (${i + 1}/${files.length})...`;
-        const fd = new FormData();
-        fd.append("file", files[i]);
-        const res = await fetch("/api/extract-file", { method: "POST", body: fd });
-        const data = await res.json();
-        if (res.ok) batchRows.push(data);
-        else toast(`Skipped ${files[i].name}: ${data.flag}`);
-      }
-      bar.style.width = "100%"; pctEl.textContent = "100%";
-      st.textContent = `Done — extracted ${batchRows.length} of ${files.length} file(s).`;
+    function renderBatchDashboard() {
+      const kpiEl = document.getElementById("batch-kpis");
+      const toolEl = document.getElementById("batch-toolbar");
+      const tableEl = document.getElementById("batch-table-area");
       document.getElementById("batch-csv-btn").classList.toggle("hidden", !batchRows.length);
+      kpiEl.classList.toggle("hidden", !batchRows.length);
+      toolEl.classList.toggle("hidden", !batchRows.length);
+      if (!batchRows.length) { tableEl.innerHTML = ""; return; }
 
-      const rowsHtml = batchRows.map(d => {
+      const ctcs = batchRows.map(d => d.numeric?.fte_ctc_max_lpa).filter(v => v != null);
+      const flaggedCount = batchRows.filter(d => (d.result.flags || []).length > 0).length;
+      const avgCtc = ctcs.length ? (ctcs.reduce((a, b) => a + b, 0) / ctcs.length).toFixed(2) + " LPA" : "—";
+      const maxCtc = ctcs.length ? Math.max(...ctcs).toFixed(2) + " LPA" : "—";
+
+      kpiEl.innerHTML = `
+        <div class="kpi"><div class="kpi-lbl">Notices Extracted</div><div class="kpi-val">${batchRows.length}</div></div>
+        <div class="kpi"><div class="kpi-lbl">Avg CTC</div><div class="kpi-val">${avgCtc}</div></div>
+        <div class="kpi"><div class="kpi-lbl">Highest CTC</div><div class="kpi-val">${maxCtc}</div></div>
+        <div class="kpi"><div class="kpi-lbl">Needs Review</div><div class="kpi-val">${flaggedCount} flagged</div></div>
+      `;
+
+      const q = (document.getElementById("batch-search").value || "").trim().toLowerCase();
+      let view = batchRows.filter(d => {
+        const hasFlag = (d.result.flags || []).length > 0;
+        if (batchFilter === "clear" && hasFlag) return false;
+        if (batchFilter === "flagged" && !hasFlag) return false;
+        if (!q) return true;
+        const hay = `${d.result.company_name || ""} ${d.result.job_role || ""} ${d.result.location || ""}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (batchSort.key) {
+        view = [...view].sort((a, b) => {
+          const val = (x) => {
+            if (batchSort.key === "stipend") return x.numeric?.stipend_monthly_inr ?? -1;
+            if (batchSort.key === "ctc") return x.numeric?.fte_ctc_max_lpa ?? -1;
+            if (batchSort.key === "cgpa") return x.numeric?.cgpa_min ?? -1;
+            return String(x.result.company_name || "").toLowerCase();
+          };
+          const av = val(a), bv = val(b);
+          return (av > bv ? 1 : av < bv ? -1 : 0) * batchSort.dir;
+        });
+      }
+
+      const arrow = (k) => batchSort.key === k ? (batchSort.dir === 1 ? " ↑" : " ↓") : "";
+      const rowsHtml = view.map(d => {
         const r = d.result, n = d.numeric || {};
-        const fl = (r.flags || []).length ? r.flags.map(f => `<span class="badge b-amber">${esc(f)}</span>`).join(" ") : `<span class="badge b-green">Clear</span>`;
+        const fl = (r.flags || []).length
+          ? r.flags.map(f => `<span class="badge b-amber">${esc(f)}</span>`).join(" ")
+          : `<span class="badge b-green">Clear</span>`;
         return `<tr>
           <td><strong>${esc(r.company_name || "—")}</strong></td>
           <td>${esc(r.job_role || "—")}</td>
@@ -1016,11 +1051,66 @@
           <td>${fl}</td>
         </tr>`;
       }).join("");
-      document.getElementById("batch-table-area").innerHTML = batchRows.length ? `
+
+      tableEl.innerHTML = view.length ? `
         <div class="table-wrap"><table>
-          <thead><tr><th>Company</th><th>Role</th><th>Stipend/mo</th><th>CTC</th><th>CGPA</th><th>Location</th><th>Deadline</th><th>Flags</th></tr></thead>
+          <thead><tr>
+            <th style="cursor:pointer" data-sk="company">Company${arrow("company")}</th>
+            <th>Role</th>
+            <th style="cursor:pointer" data-sk="stipend">Stipend/mo${arrow("stipend")}</th>
+            <th style="cursor:pointer" data-sk="ctc">CTC${arrow("ctc")}</th>
+            <th style="cursor:pointer" data-sk="cgpa">CGPA${arrow("cgpa")}</th>
+            <th>Location</th><th>Deadline</th><th>Flags</th>
+          </tr></thead>
           <tbody>${rowsHtml}</tbody>
-        </table></div>` : "";
+        </table></div>` : `<div class="empty" style="margin-top:12px;padding:28px"><p>No matching notices for the current search/filter.</p></div>`;
+
+      tableEl.querySelectorAll("th[data-sk]").forEach(th => th.onclick = () => {
+        const k = th.dataset.sk;
+        batchSort = batchSort.key === k ? { key: k, dir: -batchSort.dir } : { key: k, dir: -1 };
+        renderBatchDashboard();
+      });
+    }
+
+    document.getElementById("batch-search").addEventListener("input", renderBatchDashboard);
+    document.querySelectorAll("[data-bf]").forEach(btn => btn.onclick = () => {
+      batchFilter = btn.dataset.bf;
+      document.querySelectorAll("[data-bf]").forEach(b => b.classList.toggle("active", b === btn));
+      renderBatchDashboard();
+    });
+
+    async function handleBatch(fileList) {
+      const files = Array.from(fileList);
+      if (!files.length) return;
+      batchRows = [];
+      const errors = [];
+      const prog = document.getElementById("batch-progress");
+      const bar = document.getElementById("batch-bar");
+      const st = document.getElementById("batch-status");
+      const pctEl = document.getElementById("batch-pct");
+      const errEl = document.getElementById("batch-errors");
+      prog.classList.remove("hidden");
+      errEl.innerHTML = "";
+
+      for (let i = 0; i < files.length; i++) {
+        const pct = Math.round((i / files.length) * 100);
+        bar.style.width = `${pct}%`; pctEl.textContent = `${pct}%`;
+        st.textContent = `Extracting ${files[i].name} (${i + 1}/${files.length})...`;
+        const fd = new FormData();
+        fd.append("file", files[i]);
+        const res = await fetch("/api/extract-file", { method: "POST", body: fd });
+        const data = await res.json();
+        if (res.ok) batchRows.push(data);
+        else errors.push(`Skipped ${files[i].name}: [${data.flag}] ${data.error}`);
+        renderBatchDashboard();
+        if (i < files.length - 1) await new Promise(r => setTimeout(r, 1200));
+      }
+      bar.style.width = "100%"; pctEl.textContent = "100%";
+      st.textContent = `Done — extracted ${batchRows.length} of ${files.length} file(s).`;
+      if (errors.length) {
+        errEl.innerHTML = errors.map(e => `<div class="error-box" style="margin-top:8px">${esc(e)}</div>`).join("");
+      }
+      renderBatchDashboard();
     }
   </script>
 </body>
