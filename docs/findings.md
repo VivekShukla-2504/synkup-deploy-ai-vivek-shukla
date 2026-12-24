@@ -142,3 +142,32 @@ Ran `01-inputs/input_01_secpod.txt` **5 times** on `gemini-3.5-flash-lite` (raw 
 | `onboarding_date` | **Stable** | `null` in 5/5 runs. |
 | `application_link` | **Stable** | `"https://forms.example.com/placement-registration-01"` in 5/5 runs. |
 | `flags` | **Stable** | `[]` in 5/5 runs. |
+
+## 10-Input Cost Benchmark — Before vs. After Lever (Day 24)
+
+- **Model:** `gemini-3.5-flash-lite` (raw usage logs: `outputs/d24_cost_benchmark.json`, script: `scripts/bench_d24.py`, paced 4.5s/call to stay under Free Tier 15 RPM limit).
+- **Inputs (n = 10):** All 5 files in `01-inputs/` + first 5 files in `data/dirty/`.
+- **Lever pulled:** Replaced verbose `src/prompt.txt` with compact `src/prompt_compact.txt` (removed redundant prose + 400-char example JSON).
+- **Pricing reference date:** **2026-12-24** (estimated paid-tier rates: input `$0.10 / 1M` tokens, output `$0.40 / 1M` tokens, `USD/INR = 84.0`; actual Free Tier charge = **₹0**).
+
+### Measured Totals (n = 10) & Arithmetic
+
+- **BEFORE (`src/prompt.txt`):**
+  - `tokens_in = 8,290`, `tokens_out = 2,039`, `cached_tokens = 0`
+  - Input cost: `(8,290 / 1,000,000) × 0.10 × 84.0 = ₹0.069636`
+  - Output cost: `(2,039 / 1,000,000) × 0.40 × 84.0 = ₹0.068510`
+  - Total (10 inputs): `₹0.069636 + ₹0.068510 = ₹0.138146` → **`₹0.013815` / input**
+- **AFTER (`src/prompt_compact.txt`):**
+  - `tokens_in = 5,310` (**-35.9%**), `tokens_out = 2,108`, `cached_tokens = 0`
+  - Input cost: `(5,310 / 1,000,000) × 0.10 × 84.0 = ₹0.044604`
+  - Output cost: `(2,108 / 1,000,000) × 0.40 × 84.0 = ₹0.070829`
+  - Total (10 inputs): `₹0.044604 + ₹0.070829 = ₹0.115433` → **`₹0.011543` / input** (**-16.4% total cost**)
+
+### Monthly Cost Comparison (₹)
+
+| Volume | Before (`src/prompt.txt`) | After (`src/prompt_compact.txt`) | Savings |
+| :--- | ---: | ---: | ---: |
+| 1 input | ₹0.013815 | ₹0.011543 | ₹0.002272 (-16.4%) |
+| 100 inputs / month | ₹1.38 | ₹1.15 | ₹0.23 |
+| 1,000 inputs / month | ₹13.81 | ₹11.54 | ₹2.27 |
+| 10,000 inputs / month | ₹138.15 | ₹115.43 | ₹22.72 |

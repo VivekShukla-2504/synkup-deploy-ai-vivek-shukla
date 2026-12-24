@@ -1,0 +1,4 @@
+Extract JSON with keys: company_name,job_role,employment_type,internship_stipend,internship_duration,traineeship_stipend,fte_ctc,is_conditional_fte,bond_amount,location,eligibility,application_deadline,onboarding_date,application_link. Use null if absent; never guess. Separate stipends/CTC/bond. Keep skills out of eligibility and onboarding dates out of deadline. application_link=URL/email or null.
+
+Notice:
+{notice_text}

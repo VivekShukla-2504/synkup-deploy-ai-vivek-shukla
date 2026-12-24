@@ -1,0 +1,126 @@
+{
+  "before": [
+    {
+      "file": "01-inputs/input_01_secpod.txt",
+      "tokens_in": 601,
+      "tokens_out": 218,
+      "cached_tokens": 0
+    },
+    {
+      "file": "01-inputs/input_02_epam.txt",
+      "tokens_in": 1124,
+      "tokens_out": 178,
+      "cached_tokens": 0
+    },
+    {
+      "file": "01-inputs/input_03_recruit_crm.txt",
+      "tokens_in": 1252,
+      "tokens_out": 236,
+      "cached_tokens": 0
+    },
+    {
+      "file": "01-inputs/input_04_aihifusion.txt",
+      "tokens_in": 1178,
+      "tokens_out": 285,
+      "cached_tokens": 0
+    },
+    {
+      "file": "01-inputs/input_05_unlox.txt",
+      "tokens_in": 1132,
+      "tokens_out": 165,
+      "cached_tokens": 0
+    },
+    {
+      "file": "data/dirty/dirty_01_removed_salary.txt",
+      "tokens_in": 575,
+      "tokens_out": 167,
+      "cached_tokens": 0
+    },
+    {
+      "file": "data/dirty/dirty_02_empty_deadline.txt",
+      "tokens_in": 584,
+      "tokens_out": 187,
+      "cached_tokens": 0
+    },
+    {
+      "file": "data/dirty/dirty_03_unit_change.txt",
+      "tokens_in": 616,
+      "tokens_out": 227,
+      "cached_tokens": 0
+    },
+    {
+      "file": "data/dirty/dirty_04_linebreak_value.txt",
+      "tokens_in": 606,
+      "tokens_out": 177,
+      "cached_tokens": 0
+    },
+    {
+      "file": "data/dirty/dirty_05_second_role.txt",
+      "tokens_in": 622,
+      "tokens_out": 199,
+      "cached_tokens": 0
+    }
+  ],
+  "after": [
+    {
+      "file": "01-inputs/input_01_secpod.txt",
+      "tokens_in": 303,
+      "tokens_out": 205,
+      "cached_tokens": 0
+    },
+    {
+      "file": "01-inputs/input_02_epam.txt",
+      "tokens_in": 826,
+      "tokens_out": 178,
+      "cached_tokens": 0
+    },
+    {
+      "file": "01-inputs/input_03_recruit_crm.txt",
+      "tokens_in": 954,
+      "tokens_out": 238,
+      "cached_tokens": 0
+    },
+    {
+      "file": "01-inputs/input_04_aihifusion.txt",
+      "tokens_in": 880,
+      "tokens_out": 289,
+      "cached_tokens": 0
+    },
+    {
+      "file": "01-inputs/input_05_unlox.txt",
+      "tokens_in": 834,
+      "tokens_out": 182,
+      "cached_tokens": 0
+    },
+    {
+      "file": "data/dirty/dirty_01_removed_salary.txt",
+      "tokens_in": 277,
+      "tokens_out": 193,
+      "cached_tokens": 0
+    },
+    {
+      "file": "data/dirty/dirty_02_empty_deadline.txt",
+      "tokens_in": 286,
+      "tokens_out": 187,
+      "cached_tokens": 0
+    },
+    {
+      "file": "data/dirty/dirty_03_unit_change.txt",
+      "tokens_in": 318,
+      "tokens_out": 218,
+      "cached_tokens": 0
+    },
+    {
+      "file": "data/dirty/dirty_04_linebreak_value.txt",
+      "tokens_in": 308,
+      "tokens_out": 205,
+      "cached_tokens": 0
+    },
+    {
+      "file": "data/dirty/dirty_05_second_role.txt",
+      "tokens_in": 324,
+      "tokens_out": 213,
+      "cached_tokens": 0
+    }
+  ]
+}
