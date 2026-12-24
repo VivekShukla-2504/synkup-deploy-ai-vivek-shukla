@@ -1,10 +1,12 @@
-"""Campus Placement Notice Extractor (v2 — Day 13).
+"""Campus Placement Notice Extractor (v3 — Day 22 hardened).
 
 Hybrid extractor:
 - Prompt loaded from src/prompt.txt
 - Structured JSON schema via Gemini response_schema
 - Strict Pydantic model_validate_json validation
-- Retry once with validation error; if still invalid, flag `shape_invalid`
+- Retries ONLY timeouts and 429 errors (bounded backoff, max 2 retries)
+- Explicit user messages (<= 20 words, no stack trace, no secrets)
+- Deterministic rules: CGPA (2 decimals), conditional-FTE grounding, `₹` repair, hash dedup
 """
 
 from __future__ import annotations
@@ -14,8 +16,9 @@ import json
 import os
 import re
 import sys
+import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from dotenv import load_dotenv
 from pydantic import BaseModel, ConfigDict, ValidationError
@@ -24,6 +27,26 @@ ROOT = Path(__file__).resolve().parent.parent
 PROMPT_PATH = ROOT / "src" / "prompt.txt"
 DEFAULT_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 MAX_INPUT_CHARS = 40_000
+MAX_RETRIES = 2
+
+USER_MESSAGES = {
+    "invalid_input_file": "Invalid input file. Please provide a non-empty UTF-8 .txt placement notice.",
+    "input_too_long": "Notice is too long to process in one call. Shorten or split the file.",
+    "rate_limited_429": "Rate limit reached (429). Please wait a moment and try again.",
+    "api_unavailable": "Model service timed out or is unavailable. Please try again later.",
+    "invalid_json_response": "Model reply was invalid or cut off. Please review this notice manually.",
+    "field_parse_error": "Some fields could not be parsed cleanly. Please review flagged values manually.",
+}
+
+
+class ExtractionError(ValueError):
+    """Structured error carrying a spec flag and short user-facing message."""
+
+    def __init__(self, flag: str, detail: str = "") -> None:
+        self.flag = flag
+        self.user_message = USER_MESSAGES[flag]
+        self.detail = detail
+        super().__init__(f"{flag}: {self.user_message}")
 
 
 class NoticeExtraction(BaseModel):
@@ -61,13 +84,6 @@ CONDITIONAL_FTE_RE = re.compile(
 BULLET_RUPEE_RE = re.compile(r"^•(?=\s*\d)")
 
 
-def fix_corrupted_rupee(val: str | None, source_text: str) -> str | None:
-    """Restore `₹` when the model substitutes bullet `•` before digits and `₹` is in the source."""
-    if isinstance(val, str) and "₹" in source_text and BULLET_RUPEE_RE.match(val.strip()):
-        return "₹" + val.strip()[1:]
-    return val
-
-
 def parse_cgpa(text: str) -> float | None:
     """Extract numeric CGPA preserving up to 2 decimal places (e.g. 8.25 stays 8.25)."""
     match = CGPA_RE.search(text or "")
@@ -75,6 +91,13 @@ def parse_cgpa(text: str) -> float | None:
         return None
     raw = match.group(1) or match.group(2)
     return float(raw)
+
+
+def fix_corrupted_rupee(val: str | None, source_text: str) -> str | None:
+    """Restore `₹` when the model substitutes bullet `•` before digits and `₹` is in the source."""
+    if isinstance(val, str) and "₹" in source_text and BULLET_RUPEE_RE.match(val.strip()):
+        return "₹" + val.strip()[1:]
+    return val
 
 
 def load_prompt_template() -> str:
@@ -87,6 +110,24 @@ def strip_code_fences(raw_text: str) -> str:
     return match.group(1).strip() if match else (raw_text or "").strip()
 
 
+def validate_input_file(path: Path) -> str:
+    """Validate that a file path is a non-empty, readable UTF-8 .txt notice."""
+    if not path.exists() or not path.is_file():
+        raise ExtractionError("invalid_input_file", f"missing file: {path.name}")
+    if path.suffix.lower() != ".txt":
+        raise ExtractionError("invalid_input_file", f"unsupported extension: {path.suffix}")
+    raw_bytes = path.read_bytes()
+    if not raw_bytes or b"\x00" in raw_bytes:
+        raise ExtractionError("invalid_input_file", "empty or binary file")
+    try:
+        text = raw_bytes.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise ExtractionError("invalid_input_file", "not valid UTF-8") from exc
+    if not text.strip():
+        raise ExtractionError("invalid_input_file", "whitespace-only file")
+    return text
+
+
 def normalize_output(
     parsed: dict[str, Any],
     source_text: str,
@@ -95,6 +136,7 @@ def normalize_output(
 ) -> dict[str, Any]:
     """Guarantee every required key exists and compute deterministic flags."""
     output: dict[str, Any] = {key: parsed.get(key, None) for key in REQUIRED_KEYS if key != "flags"}
+    flags: list[str] = list(extra_flags or [])
 
     for key, val in list(output.items()):
         if key != "is_conditional_fte" and isinstance(val, str) and not val.strip():
@@ -103,10 +145,11 @@ def normalize_output(
     for money_key in ("internship_stipend", "traineeship_stipend", "fte_ctc", "bond_amount"):
         output[money_key] = fix_corrupted_rupee(output[money_key], source_text)
 
-    if not isinstance(output["is_conditional_fte"], bool):
+    if output["is_conditional_fte"] is not None and not isinstance(output["is_conditional_fte"], bool):
         output["is_conditional_fte"] = None
+        if "field_parse_error" not in flags:
+            flags.append("field_parse_error")
     elif output["is_conditional_fte"] is True and not CONDITIONAL_FTE_RE.search(source_text):
-        # Guard against invented conditional FTE flags when no supporting wording exists.
         output["is_conditional_fte"] = None
 
     if output["application_link"] is None:
@@ -121,7 +164,6 @@ def normalize_output(
     ):
         output["application_deadline"] = None
 
-    flags: list[str] = list(extra_flags or [])
     has_salary = any(
         output[k] is not None
         for k in ("internship_stipend", "traineeship_stipend", "fte_ctc")
@@ -161,20 +203,49 @@ def _build_client() -> Any:
     return genai.Client(api_key=api_key)
 
 
-def _call_model(client: Any, model: str, prompt: str) -> str:
-    try:
-        response = client.models.generate_content(
-            model=model,
-            contents=prompt,
-            config={
-                "response_mime_type": "application/json",
-                "response_schema": NoticeExtraction,
-            },
-        )
-    except TypeError:
-        # Fallback for minimal fake clients that don't accept `config`.
-        response = client.models.generate_content(model=model, contents=prompt)
-    return response.text or ""
+def _classify_retryable(exc: Exception) -> str | None:
+    """Return retry flag ONLY for timeouts and 429 rate-limit errors."""
+    msg = str(exc).lower()
+    if "429" in msg or "rate limit" in msg or "resource_exhausted" in msg or "too many requests" in msg:
+        return "rate_limited_429"
+    if isinstance(exc, TimeoutError) or "timeout" in msg or "timed out" in msg:
+        return "api_unavailable"
+    return None
+
+
+def _call_model(
+    client: Any,
+    model: str,
+    prompt: str,
+    *,
+    sleep_fn: Callable[[float], None] = time.sleep,
+) -> str:
+    last_flag: str | None = None
+    for attempt in range(MAX_RETRIES + 1):
+        try:
+            try:
+                response = client.models.generate_content(
+                    model=model,
+                    contents=prompt,
+                    config={
+                        "response_mime_type": "application/json",
+                        "response_schema": NoticeExtraction,
+                    },
+                )
+            except TypeError:
+                response = client.models.generate_content(model=model, contents=prompt)
+            return response.text or ""
+        except Exception as exc:
+            retry_flag = _classify_retryable(exc)
+            if retry_flag is None:
+                # Non-retryable error: fail fast with clean api_unavailable message.
+                raise ExtractionError("api_unavailable", type(exc).__name__) from exc
+            last_flag = retry_flag
+            if attempt < MAX_RETRIES:
+                sleep_fn(0.5 * (2**attempt))
+            else:
+                raise ExtractionError(last_flag, type(exc).__name__) from exc
+    raise ExtractionError(last_flag or "api_unavailable")
 
 
 def extract_notice(
@@ -183,13 +254,17 @@ def extract_notice(
     client: Any | None = None,
     model: str | None = None,
     prompt_template: str | None = None,
+    sleep_fn: Callable[[float], None] = time.sleep,
 ) -> dict[str, Any]:
-    """Extract, validate with Pydantic, retry once on failure, or flag `shape_invalid`."""
+    """Extract, validate with Pydantic, retry only timeouts/429 or single JSON fix."""
     if not isinstance(text, str) or not text.strip():
-        raise ValueError("invalid_input_file: notice text is empty")
+        raise ExtractionError("invalid_input_file", "notice text is empty")
+    if "\x00" in text:
+        raise ExtractionError("invalid_input_file", "binary data in notice text")
     if len(text) > MAX_INPUT_CHARS:
-        raise ValueError(
-            f"input_too_long: {len(text)} chars exceeds limit of {MAX_INPUT_CHARS}"
+        raise ExtractionError(
+            "input_too_long",
+            f"{len(text)} chars exceeds limit of {MAX_INPUT_CHARS}",
         )
 
     active_model = model or DEFAULT_MODEL
@@ -197,7 +272,7 @@ def extract_notice(
     template = prompt_template if prompt_template is not None else load_prompt_template()
     prompt = template.replace("{notice_text}", text)
 
-    raw_text = _call_model(active_client, active_model, prompt)
+    raw_text = _call_model(active_client, active_model, prompt, sleep_fn=sleep_fn)
     cleaned = strip_code_fences(raw_text)
 
     try:
@@ -209,13 +284,17 @@ def extract_notice(
             f"Your previous reply failed JSON schema validation:\n{first_error}\n"
             "Return ONLY a valid JSON object matching the exact field names and types."
         )
-        retry_raw = _call_model(active_client, active_model, retry_prompt)
+        retry_raw = _call_model(active_client, active_model, retry_prompt, sleep_fn=sleep_fn)
         retry_cleaned = strip_code_fences(retry_raw)
         try:
             validated = NoticeExtraction.model_validate_json(retry_cleaned)
             return normalize_output(validated.model_dump(), text)
         except (ValidationError, ValueError):
-            return normalize_output({}, text, extra_flags=["shape_invalid"])
+            return normalize_output(
+                {},
+                text,
+                extra_flags=["shape_invalid", "invalid_json_response"],
+            )
 
 
 def compute_input_hash(source: str, content: str) -> str:
@@ -239,7 +318,7 @@ def process_batch(
 
     seen_hashes = {r["input_hash"] for r in records if "input_hash" in r}
     for path in paths:
-        content = path.read_text(encoding="utf-8")
+        content = validate_input_file(path)
         source_key = path.name
         input_hash = compute_input_hash(source_key, content)
         if input_hash in seen_hashes:
@@ -264,12 +343,12 @@ def process_batch(
 def main(argv: list[str] | None = None) -> None:
     args = argv if argv is not None else sys.argv[1:]
     input_path = Path(args[0]) if args else ROOT / "01-inputs" / "input_01_secpod.txt"
-    if not input_path.exists():
-        print(f"invalid_input_file: {input_path} does not exist", file=sys.stderr)
+    try:
+        text = validate_input_file(input_path)
+        result = extract_notice(text)
+    except ExtractionError as exc:
+        print(f"[{exc.flag}] {exc.user_message}", file=sys.stderr)
         sys.exit(1)
-
-    text = input_path.read_text(encoding="utf-8")
-    result = extract_notice(text)
     print(json.dumps(result, indent=2, ensure_ascii=False))
 
 
