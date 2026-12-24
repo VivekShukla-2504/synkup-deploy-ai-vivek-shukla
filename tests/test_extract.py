@@ -192,3 +192,28 @@ def test_corrupted_bullet_rupee_fixed_for_any_amount():
     result = extract_notice(notice, client=_SequenceClient([fake_reply]))
     assert result["internship_stipend"] == "₹25,000 per month"
     assert result["fte_ctc"] == "₹12 LPA"
+
+
+# --- Day 21: exact-input regression test ---
+
+
+def test_exact_dirty_05_second_role_does_not_invent_conditional_fte():
+    """Exact input from data/dirty/dirty_05_second_role.txt that triggered the Day 12 bug."""
+    from pathlib import Path
+
+    source_text = (
+        Path(__file__).resolve().parent.parent
+        / "data"
+        / "dirty"
+        / "dirty_05_second_role.txt"
+    ).read_text(encoding="utf-8")
+    buggy_day12_reply = (
+        '{"company_name": "SecPod", '
+        '"job_role": "Software Engineer – Python/C++ (Fresher) / QA Automation Engineer – Python", '
+        '"internship_stipend": "₹25,000 per month", '
+        '"fte_ctc": "₹8 LPA (Software Engineer) / ₹6 LPA (QA Automation Engineer)", '
+        '"is_conditional_fte": true}'
+    )
+    result = extract_notice(source_text, client=_SequenceClient([buggy_day12_reply]))
+    assert result["is_conditional_fte"] is None
+    assert "conditional_fte_offer" not in result["flags"]

@@ -14,7 +14,10 @@
 - **Source line:** `*Role 1:* Software Engineer – Python/C++ (Fresher)` / `*Role 2:* QA Automation Engineer – Python (CTC: ₹6 LPA)` / `*Direct FTE CTC:* ₹8 LPA` (no `"may be offered"`, `"based on performance"`, or `"PPO"` wording anywhere in the file).
 - **Why it looked right:** Multi-stage campus notices like Recruit CRM genuinely include conditional FTE conversion, so seeing two roles and two CTC figures made `conditional_fte_offer` look completely plausible to a human skimming the table.
 - **What was true:** The notice never states that FTE conversion is conditional; `is_conditional_fte` should be `null` (and `"conditional_fte_offer"` should **not** be flagged).
-- **Regression test:** `tests/test_extract.py::test_unconditional_notice_does_not_set_conditional_fte_true`
+- **How we caught it:** During the Day 12 dirty-input run (`data/dirty/dirty_05_second_role.txt`), compared every field line-by-line against the source text and noticed zero conditional keywords.
+- **Regression tests:**
+  - `tests/test_extract.py::test_unconditional_notice_does_not_set_conditional_fte_true` (unit test)
+  - `tests/test_extract.py::test_exact_dirty_05_second_role_does_not_invent_conditional_fte` (exact-file Day 21 regression test; verified **FAIL** when fix was temporarily removed, then **PASS** when restored)
 - **Fix:** Added a deterministic grounding check (`CONDITIONAL_FTE_RE`) in `src/extract.py::normalize_output()`. `is_conditional_fte` may only remain `True` if explicit conditional conversion wording appears in the source text; otherwise it is reset to `None`.
 
 ---
