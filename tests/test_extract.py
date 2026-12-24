@@ -4,7 +4,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.extract import REQUIRED_KEYS, extract_notice, parse_cgpa, process_batch
+from src.extract import (
+    REQUIRED_KEYS,
+    enrich_numeric_fields,
+    extract_notice,
+    find_source_evidence,
+    parse_cgpa,
+    process_batch,
+    write_csv,
+)
 
 
 class _SequenceModels:
@@ -217,3 +225,93 @@ def test_exact_dirty_05_second_role_does_not_invent_conditional_fte():
     result = extract_notice(source_text, client=_SequenceClient([buggy_day12_reply]))
     assert result["is_conditional_fte"] is None
     assert "conditional_fte_offer" not in result["flags"]
+
+
+# --- v1.1 tests: temperature=0.0, Hinglish caveat flag, CSV export ---
+
+
+def test_model_config_uses_temperature_zero():
+    captured: dict = {}
+
+    class _CaptureModels:
+        def generate_content(self, *, model: str, contents: str, config=None):
+            captured["config"] = config
+            from types import SimpleNamespace
+
+            return SimpleNamespace(text='{"company_name": "SecPod", "fte_ctc": "₹8 LPA"}')
+
+    from types import SimpleNamespace
+
+    extract_notice("SecPod ₹8 LPA", client=SimpleNamespace(models=_CaptureModels()))
+    assert captured["config"]["temperature"] == 0.0
+
+
+def test_hinglish_stipend_caveat_sets_stipend_unconfirmed_flag():
+    from pathlib import Path
+
+    text = (
+        Path(__file__).resolve().parent.parent
+        / "data"
+        / "dirty"
+        / "dirty_06_hinglish.txt"
+    ).read_text(encoding="utf-8")
+    reply = '{"company_name": "SecPod", "internship_stipend": "₹25,000 per month", "fte_ctc": "₹8 LPA"}'
+    result = extract_notice(text, client=_SequenceClient([reply]))
+    assert "stipend_unconfirmed" in result["flags"]
+
+
+def test_write_csv_exports_all_required_keys():
+    import csv
+    import tempfile
+    from pathlib import Path
+
+    sample = extract_notice(
+        "SecPod notice ₹8 LPA",
+        client=_SequenceClient(['{"company_name": "SecPod", "fte_ctc": "₹8 LPA"}']),
+    )
+    with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parent) as td:
+        csv_path = Path(td) / "out.csv"
+        write_csv([sample], csv_path)
+        with csv_path.open("r", encoding="utf-8-sig") as fh:
+            reader = csv.DictReader(fh)
+            assert tuple(reader.fieldnames or ()) == REQUIRED_KEYS
+            rows = list(reader)
+            assert len(rows) == 1
+            assert rows[0]["company_name"] == "SecPod"
+            assert rows[0]["fte_ctc"] == "₹8 LPA"
+
+
+def test_enrich_numeric_fields_handles_all_formats():
+    assert enrich_numeric_fields(
+        {"internship_stipend": "₹25,000 per month", "fte_ctc": "₹8 LPA", "eligibility": "min CGPA: 8.25"}
+    ) == {
+        "stipend_monthly_inr": 25000,
+        "fte_ctc_min_lpa": 8.0,
+        "fte_ctc_max_lpa": 8.0,
+        "cgpa_min": 8.25,
+    }
+    assert enrich_numeric_fields(
+        {"internship_stipend": "25,823/- per Month (CTC)", "fte_ctc": "INR 9,00,000 per annum"}
+    ) == {
+        "stipend_monthly_inr": 25823,
+        "fte_ctc_min_lpa": 9.0,
+        "fte_ctc_max_lpa": 9.0,
+        "cgpa_min": None,
+    }
+    assert enrich_numeric_fields(
+        {"fte_ctc": "5 to 7 LPA"}
+    ) == {
+        "stipend_monthly_inr": None,
+        "fte_ctc_min_lpa": 5.0,
+        "fte_ctc_max_lpa": 7.0,
+        "cgpa_min": None,
+    }
+
+
+def test_find_source_evidence_returns_matching_line():
+    source = "Greetings\nDirect FTE CTC:\n₹8 LPA\nLocation: Bengaluru\n"
+    result = {"company_name": None, "fte_ctc": "₹8 LPA", "location": "Bengaluru"}
+    ev = find_source_evidence(result, source)
+    assert ev["fte_ctc"]["line"] == 3
+    assert ev["fte_ctc"]["quote"] == "₹8 LPA"
+    assert ev["location"]["line"] == 4

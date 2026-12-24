@@ -64,13 +64,19 @@ synkup-deploy-ai-vivek-shukla/
    ```powershell
    pytest -v
    ```
-   Expected output: `25 passed, 3 xfailed` (no API key required for tests).
+   Expected output: `30 passed, 3 xfailed` (no API key required for tests).
 
-6. **Run the extractor on a notice**
+6. **Run the Web UI (Recommended — Light/Dark theme, PDF & Batch upload)**
+   ```powershell
+   python server.py
+   ```
+   Open **http://127.0.0.1:8000** in your browser.
+
+7. **Or run the CLI on a notice**
    ```powershell
    python -m src.extract 01-inputs/input_01_secpod.txt
    ```
-   Expected output: JSON with all 15 schema keys (`company_name`, `job_role`, `employment_type`, `internship_stipend`, `internship_duration`, `traineeship_stipend`, `fte_ctc`, `is_conditional_fte`, `bond_amount`, `location`, `eligibility`, `application_deadline`, `onboarding_date`, `application_link`, `flags`) — requires `GEMINI_API_KEY` in `.env`.
+   Expected output: JSON with all 15 schema keys (`company_name`, `job_role`, `employment_type`, `internship_stipend`, `internship_duration`, `traineeship_stipend`, `fte_ctc`, `is_conditional_fte`, `bond_amount`, `location`, `eligibility`, `application_deadline`, `onboarding_date`, `application_link`, `flags`) — requires `GEMINI_API_KEY` in `.env`. Add `--csv out.csv` to export Excel-ready CSV.
 
 7. **Score eval set**
    ```powershell

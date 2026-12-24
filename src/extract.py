@@ -11,6 +11,7 @@ Hybrid extractor:
 
 from __future__ import annotations
 
+import csv
 import hashlib
 import json
 import os
@@ -104,6 +105,10 @@ CONDITIONAL_FTE_RE = re.compile(
     re.IGNORECASE,
 )
 BULLET_RUPEE_RE = re.compile(r"^•(?=\s*\d)")
+STIPEND_UNCONFIRMED_RE = re.compile(
+    r"(?:confirm\s+hoga|interview\s+ke\s+baad|baad\s+mein\s+confirm|tentative|to\s+be\s+confirmed|subject\s+to\s+interview|\btbc\b|\btbd\b)",
+    re.IGNORECASE,
+)
 
 
 def parse_cgpa(text: str) -> float | None:
@@ -113,6 +118,94 @@ def parse_cgpa(text: str) -> float | None:
         return None
     raw = match.group(1) or match.group(2)
     return float(raw)
+
+
+_AMOUNT_INR_RE = re.compile(r"(?:₹|rs\.?|inr)?\s*(\d{1,3}(?:,\d{2,3})+|\d+)(?:\.\d+)?", re.IGNORECASE)
+_LPA_RANGE_RE = re.compile(
+    r"(\d+(?:\.\d+)?)\s*(?:to|[-–—])\s*(\d+(?:\.\d+)?)\s*lpa\b",
+    re.IGNORECASE,
+)
+_LPA_SINGLE_RE = re.compile(r"(\d+(?:\.\d+)?)\s*lpa\b", re.IGNORECASE)
+_ANNUAL_INR_RE = re.compile(
+    r"(?:₹|rs\.?|inr)?\s*(\d{1,3}(?:,\d{2,3})+|\d{6,})\s*(?:per\s+annum|p\.?a\.?|/\s*year|/\s*yr)",
+    re.IGNORECASE,
+)
+
+
+def parse_monthly_stipend_inr(text: str | None) -> int | None:
+    """Extract first monthly stipend integer in INR (e.g. 'INR 7,500/month' -> 7500)."""
+    if not isinstance(text, str) or not text.strip():
+        return None
+    match = _AMOUNT_INR_RE.search(text)
+    if not match:
+        return None
+    return int(match.group(1).replace(",", ""))
+
+
+def parse_ctc_lpa_range(text: str | None) -> tuple[float | None, float | None]:
+    """Parse FTE/PPO CTC into (min_lpa, max_lpa) floats."""
+    if not isinstance(text, str) or not text.strip():
+        return None, None
+    rng = _LPA_RANGE_RE.search(text)
+    if rng:
+        return float(rng.group(1)), float(rng.group(2))
+    single = _LPA_SINGLE_RE.search(text)
+    if single:
+        val = float(single.group(1))
+        return val, val
+    annual = _ANNUAL_INR_RE.search(text)
+    if annual:
+        val = round(int(annual.group(1).replace(",", "")) / 100_000, 2)
+        return val, val
+    return None, None
+
+
+def enrich_numeric_fields(result: dict[str, Any], source_text: str = "") -> dict[str, Any]:
+    """Derive deterministic numeric columns for sorting/filtering without mutating result."""
+    stipend_src = result.get("internship_stipend") or result.get("traineeship_stipend")
+    ctc_min, ctc_max = parse_ctc_lpa_range(result.get("fte_ctc"))
+    cgpa_min = parse_cgpa(result.get("eligibility") or "") or parse_cgpa(source_text)
+    return {
+        "stipend_monthly_inr": parse_monthly_stipend_inr(stipend_src),
+        "fte_ctc_min_lpa": ctc_min,
+        "fte_ctc_max_lpa": ctc_max,
+        "cgpa_min": cgpa_min,
+    }
+
+
+def find_source_evidence(result: dict[str, Any], source_text: str) -> dict[str, dict[str, Any]]:
+    """Locate the exact source line supporting each non-null extracted field (zero extra tokens)."""
+    lines = [(idx + 1, line.strip()) for idx, line in enumerate(source_text.splitlines()) if line.strip()]
+    evidence: dict[str, dict[str, Any]] = {}
+    for key in REQUIRED_KEYS:
+        if key in ("flags", "is_conditional_fte"):
+            continue
+        val = result.get(key)
+        if not isinstance(val, str) or not val.strip():
+            continue
+        val_low = val.strip().lower()
+        matched: tuple[int, str] | None = None
+        for lineno, line in lines:
+            if val_low in line.lower():
+                matched = (lineno, line)
+                break
+        if matched is None:
+            # Token overlap fallback for slightly reformatted extracted strings
+            tokens = [t for t in re.split(r"[\s,;/|()–—-]+", val_low) if len(t) >= 3]
+            if tokens:
+                best_score = 0
+                for lineno, line in lines:
+                    line_low = line.lower()
+                    score = sum(1 for t in tokens if t in line_low)
+                    if score > best_score and score >= max(1, len(tokens) // 2):
+                        best_score = score
+                        matched = (lineno, line)
+        if matched is not None:
+            snippet = matched[1]
+            if len(snippet) > 95:
+                snippet = snippet[:92] + "..."
+            evidence[key] = {"line": matched[0], "quote": snippet}
+    return evidence
 
 
 def fix_corrupted_rupee(val: str | None, source_text: str) -> str | None:
@@ -208,6 +301,12 @@ def normalize_output(
         and "unresolved_link_placeholder" not in flags
     ):
         flags.append("unresolved_link_placeholder")
+    if (
+        any(output[k] is not None for k in ("internship_stipend", "traineeship_stipend"))
+        and STIPEND_UNCONFIRMED_RE.search(source_text)
+        and "stipend_unconfirmed" not in flags
+    ):
+        flags.append("stipend_unconfirmed")
 
     output["flags"] = flags
     return output
@@ -255,6 +354,7 @@ def _call_model(
                     config={
                         "response_mime_type": "application/json",
                         "response_schema": NoticeExtraction,
+                        "temperature": 0.0,
                     },
                 )
             except TypeError:
@@ -413,15 +513,43 @@ def process_batch(
     return records
 
 
+def write_csv(rows: list[dict[str, Any]], csv_path: Path) -> None:
+    """Export one or more extracted notice dicts to a clean UTF-8 CSV file."""
+    csv_path.parent.mkdir(parents=True, exist_ok=True)
+    with csv_path.open("w", newline="", encoding="utf-8-sig") as fh:
+        writer = csv.DictWriter(fh, fieldnames=list(REQUIRED_KEYS))
+        writer.writeheader()
+        for row in rows:
+            flat = dict(row)
+            if isinstance(flat.get("flags"), list):
+                flat["flags"] = "; ".join(flat["flags"])
+            writer.writerow({k: flat.get(k, "") for k in REQUIRED_KEYS})
+
+
 def main(argv: list[str] | None = None) -> None:
     args = argv if argv is not None else sys.argv[1:]
-    input_path = Path(args[0]) if args else ROOT / "01-inputs" / "input_01_secpod.txt"
+    csv_out: Path | None = None
+    positional: list[str] = []
+    i = 0
+    while i < len(args):
+        if args[i] == "--csv" and i + 1 < len(args):
+            csv_out = Path(args[i + 1])
+            i += 2
+        else:
+            positional.append(args[i])
+            i += 1
+
+    input_path = Path(positional[0]) if positional else ROOT / "01-inputs" / "input_01_secpod.txt"
     try:
         text = validate_input_file(input_path)
         result = extract_notice(text)
     except ExtractionError as exc:
         print(f"[{exc.flag}] {exc.user_message}", file=sys.stderr)
         sys.exit(1)
+
+    if csv_out is not None:
+        write_csv([result], csv_out)
+        print(f"Saved CSV to: {csv_out}", file=sys.stderr)
     print(json.dumps(result, indent=2, ensure_ascii=False))
 
 
