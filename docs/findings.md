@@ -171,3 +171,31 @@ Ran `01-inputs/input_01_secpod.txt` **5 times** on `gemini-3.5-flash-lite` (raw 
 | 100 inputs / month | ₹1.38 | ₹1.15 | ₹0.23 |
 | 1,000 inputs / month | ₹13.81 | ₹11.54 | ₹2.27 |
 | 10,000 inputs / month | ₹138.15 | ₹115.43 | ₹22.72 |
+
+## Peer Code Trace (Day 19 — `exercises/other.py`)
+
+- **Peer repo:** https://github.com/monika7scripts/synkup-deploy-ai-monika-negi
+- **File copied:** `src/extract.py` → saved as [`exercises/other.py`](../exercises/other.py)
+- **Main signature:** `extract_notice(text: str, source_file: str = "input.txt", model_name: str = "gemini-3.5-flash-lite") -> dict[str, Any]`
+- **Return value:** A dict dumped from `NoticeExtraction` Pydantic model (`source_file`, `company_name`, `roles`, `location`, `ctc_raw`, `ctc_min_lpa`, `ctc_max_lpa`, `stipend_raw`, `stipend_monthly_inr`, `deadline_date`, `apply_link`, `company_website`, `flags`).
+- **Traced input:** `("01-inputs/input_01_secpod.txt", <SecPod notice text>)` via `run_batch()` and `extract_notice()`.
+
+### Line-by-Line Trace (8 Values)
+
+| Line | Variable | Value |
+| :--- | :--- | :--- |
+| 92 | `seen` | `set()` (initialized empty when `None` is passed) |
+| 93 | `results` | `[]` |
+| 95 | `source_file` | `"01-inputs/input_01_secpod.txt"` |
+| 96 | `h` | 16-char SHA-256 hex digest of `f"{source_file}\n{text}"` |
+| 99 | `seen` | `{h}` (added **before** `extract_notice()` executes) |
+| 43 | `model_name` | `"gemini-3.5-flash-lite"` (default parameter) |
+| 44 | `api_key` | Value of `os.getenv("GEMINI_API_KEY")` (or `None` if `.env` was not loaded in shell) |
+| 46 | return (if no key) | `{"source_file": "01-inputs/input_01_secpod.txt", ..., "flags": ["api_key_missing"]}` |
+
+### Three Sentences
+1. **What the code does:** It reads placement notices, deduplicates them in-memory by a 16-char SHA-256 hash (`input_hash`), calls `gemini-3.5-flash-lite` at `temperature=0.0` with a Pydantic `NoticeExtraction` response schema, and retries once on `ValidationError` before falling back to `flags=["shape_invalid"]`.
+2. **What I would change:** I would call `load_dotenv()` before `os.getenv("GEMINI_API_KEY")` and move `seen.add(h)` to **after** `extract_notice()` succeeds without `api_key_missing` / `shape_invalid`, so failed notices aren't permanently skipped on rerun.
+3. **What I do not understand:** In `run_batch()` (line 99), why is `h` added to `seen` before `extract_notice()` runs—is skipping failed notices on retry intentional (to avoid re-billing on broken inputs), or an oversight?
+
+- **GitHub issue link:** *(TODO — open an issue on `https://github.com/monika7scripts/synkup-deploy-ai-monika-negi/issues/new` with sentence #3 above and paste the issue URL here.)*
