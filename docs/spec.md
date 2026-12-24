@@ -26,7 +26,7 @@ Each pair is saved once in `evals/golden/` with the hand-checked expected output
 
 ## Unsure / Still Open (`OPEN`)
 
-- **OPEN — Status representation:** Should absent fields serialize as `"not_provided"` (as drafted in the golden JSON files above) or JSON `null` with a separate `missing_fields` list?
+- **DECIDED (Day 10 self-review) — Status representation:** Standardized on JSON **`null`** for absent fields plus explicit flag names (e.g., `salary_missing`, `missing_application_deadline`) to match the Day 7 `Extract` track test rule. *(Golden files in `evals/golden/` still show `"not_provided"` strings and will be aligned when Day 11 implementation starts.)*
 - **OPEN — Currency & salary normalization:** Should values stay verbatim (`"₹8 LPA"`, `"INR 9,00,000 per annum"`) or also include parsed numeric fields (`fte_ctc_inr_annual: 800000`)?
 - **OPEN — Conditional CTC wording:** For notices like `input_03_recruit_crm.txt` (`"may be offered"`), is a boolean `is_conditional_fte: true` enough, or should we quote the exact condition text?
 - **OPEN — Dual role titles:** For `Intern + Full-Time` or `Trainee -> Associate Software Engineer`, should `job_role` stay one combined string or split into `entry_role` and `post_training_role`?
