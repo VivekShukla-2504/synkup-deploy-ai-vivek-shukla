@@ -49,6 +49,19 @@ REQUIRED_KEYS = tuple(NoticeExtraction.model_fields.keys()) + ("flags",)
 URL_RE = re.compile(r"https?://\S+")
 UNRESOLVED_LINK_RE = re.compile(r"where to apply\?\s*[-:]\s*link\b", re.IGNORECASE)
 FENCE_RE = re.compile(r"^\s*```(?:json)?\s*(.*?)\s*```\s*$", re.DOTALL | re.IGNORECASE)
+CGPA_RE = re.compile(
+    r"(?:(?:min(?:imum)?\s+)?cgpa\s*[:=-]?\s*(\d+(?:\.\d{1,2})?)|(\d+(?:\.\d{1,2})?)\s*cgpa\b)",
+    re.IGNORECASE,
+)
+
+
+def parse_cgpa(text: str) -> float | None:
+    """Extract numeric CGPA preserving up to 2 decimal places (e.g. 8.25 stays 8.25)."""
+    match = CGPA_RE.search(text or "")
+    if not match:
+        return None
+    raw = match.group(1) or match.group(2)
+    return float(raw)
 
 
 def load_prompt_template() -> str:

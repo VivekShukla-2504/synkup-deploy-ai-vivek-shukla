@@ -105,3 +105,18 @@ Raw outputs saved in `outputs/d13_before.json` and `outputs/d13_after.json`.
 | `dirty_05_second_role.txt` | `fte_ctc` | `"₹8 LPA / ₹6 LPA"` | `"₹8 LPA"` | `"₹8 LPA"` | Second-role CTC still omitted |
 | `input_02_epam.txt` | `eligibility` | Stitched skills bullets *(overconfidence)* | `null` | `null` | **Fixed** (stays `null`) |
 | `input_03_recruit_crm.txt` | `application_link` | *(not extracted on Day 3)* | `"LINK"` *(placeholder as value)* | `null` + `unresolved_link_placeholder` flag | **Fixed by 1-line change** |
+
+## Timing, Tokens & Cost Block (Day 14)
+
+Input: `01-inputs/input_01_secpod.txt` (run twice back-to-back on `gemini-3.5-flash-lite`; raw log: `outputs/d14_timing.json`).
+Price page reference date: **2026-12-24** (estimated paid-tier reference rates: `$0.10 / 1M` input tokens, `$0.40 / 1M` output tokens, `USD/INR = 84.0`; actual charge on Google AI Studio Free Tier = **₹0**).
+
+| Run | Load (ms) | Model Call (ms) | Validate (ms) | Total (ms) | Tokens In | Tokens Out | Cached Tokens | Est. Cost (₹) |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Run 1 | 1.01 | 2,871.53 | 0.09 | 2,872.63 | 601 | 174 | 0 | ₹0.010895 |
+| Run 2 | 0.62 | 1,376.11 | 0.18 | 1,376.92 | 601 | 177 | 0 | ₹0.010996 |
+| **Average** | **0.82** | **2,123.82** | **0.14** | **2,124.78** | **601** | **175.5** | **0** | **₹0.010945** |
+
+- **Estimated cost per run:** `₹0.010945` *(~1.1 paise)*
+- **Estimated cost per 1,000 inputs:** `₹0.010945 × 1,000 = ₹10.95`
+- **Observation:** Over **99.9%** of wall-clock latency is the network/model call (`1.38s–2.87s`); loading and Pydantic validation take `< 1.2 ms`.

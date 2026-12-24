@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.extract import REQUIRED_KEYS, extract_notice
+from src.extract import REQUIRED_KEYS, extract_notice, parse_cgpa
 
 
 class _SequenceModels:
@@ -97,3 +97,13 @@ def test_wrong_field_type_twice_flags_shape_invalid():
     assert len(client.models.calls) == 2
     assert "shape_invalid" in result["flags"]
     assert result["is_conditional_fte"] is None
+
+
+# --- Day 14: 4 CGPA rule checks ---
+
+
+def test_cgpa_rule_checks():
+    assert parse_cgpa("CGPA 7.5") == 7.5
+    assert parse_cgpa("7.5 CGPA") == 7.5
+    assert parse_cgpa("min CGPA: 8.25") == 8.25
+    assert parse_cgpa("6 LPA") is None
