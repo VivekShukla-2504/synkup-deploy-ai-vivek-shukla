@@ -1,6 +1,8 @@
 # Campus Placement Notice Extractor
 
-Hybrid AI extractor (`v1.0`) for the **Campus Placement Notice Extractor** SynKup project (**Extract** track). Turns messy campus placement notices (`.txt`) into structured JSON with explicit missing-value flags — using `gemini-3.5-flash-lite`, Pydantic schema validation, and deterministic Python grounding rules.
+Hybrid AI extractor (`v1.1`) for the **Campus Placement Notice Extractor** SynKup project (**Extract** track). Turns messy campus placement notices (`.txt` and text-based `.pdf`) into structured JSON & Excel-ready CSV with explicit missing-value flags — using `gemini-3.5-flash-lite`, Pydantic schema validation, and deterministic Python grounding rules.
+
+- **Live Web App (NoticeIQ v1.1):** https://synkup-deploy-ai-vivek-shukla.onrender.com
 
 ## Project Structure
 
