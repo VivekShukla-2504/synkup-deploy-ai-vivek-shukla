@@ -43,10 +43,27 @@ synkup-deploy-ai-vivek-shukla/
    ```powershell
    Copy-Item .env.example .env
    ```
-   Open `.env` and replace `your_gemini_api_key_here` with your real Gemini API key from [Google AI Studio](https://aistudio.google.com/). Never commit `.env`.
+   Open `.env` and add your real Gemini API key from [Google AI Studio](https://aistudio.google.com/) after `GEMINI_API_KEY=`. Never commit `.env`.
 
 5. **Run tests**
    ```powershell
-   pytest
+   pytest -v
    ```
-   Expected output: `1 passed`.
+   Expected output: `10 passed, 3 xfailed` (no API key required for tests).
+
+6. **Run the extractor on a notice**
+   ```powershell
+   python -m src.extract 01-inputs/input_01_secpod.txt
+   ```
+   Prints structured JSON with all 15 schema keys and deterministic flags (requires `GEMINI_API_KEY` in `.env`).
+
+## Usability Test Log (Day 16 — 15-Minute Silent Walkthrough)
+
+> Status: Pending live 15-minute session with an external user/cohort member. Record at least 4 timestamps below when they run the tool from this README alone.
+
+| Timestamp | Where they stopped / asked | Fix applied |
+| :--- | :--- | :--- |
+| `00:00` | *(pending live session)* | — |
+| `00:00` | *(pending live session)* | — |
+| `00:00` | *(pending live session)* | — |
+| `00:00` | *(pending live session)* | — |
