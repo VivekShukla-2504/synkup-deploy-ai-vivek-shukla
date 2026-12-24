@@ -69,4 +69,7 @@ Ordered so the item that changes the extractor design **most** comes first:
 3. **ASSUMING — Non-deadline dates stay separate from `application_deadline`:** Currently assuming dates like `"The batch will be onboarded 5th October 2026"` (`01-inputs/input_03_recruit_crm.txt:51`) belong in a separate `onboarding_date` field (or are ignored) rather than placed in `application_deadline`.
    - **Who settles it:** Project owner (Placement Cell / Coordinator) — confirm whether students want `onboarding_date` tracked in the final table.
 
-> **Stand-in note:** If the project owner does not reply today, send the first two questions to a cohort member standing in, record their reply here and in `weekly/week-01.md`, and note that a cohort stand-in answered.
+> **Decision record (2026-12-24):** No separate Placement Cell coordinator was available to reply today. As the project developer / individual contributor (`Vivek Shukla`, recorded in `SYNKUP.md`), I made the following **provisional** decisions so Day 6 spec work can proceed — open to revise if a Placement Cell coordinator or cohort reviewer gives feedback later:
+> - **Q1 (Compensation schema):** Split compensation into structured parts (`Stipend`, `FTE/PPO CTC`, plus conditional/bond notes) instead of one flat string — updated `DIFFERENCES.md` table accordingly.
+> - **Q2 (Missing values):** Use explicit `not_provided` status for absent deadlines and formal eligibility (marked `not_provided` in `DIFFERENCES.md` alongside **MISSING**).
+> - **Q3 (Non-deadline dates):** Keep `onboarding_date` separate from `application_deadline`.

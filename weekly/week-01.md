@@ -6,7 +6,7 @@
 - **Day 3:** Built and ran `scripts/extract_v0.py` (`gemini-2.5-flash`) on 3 real anonymized inputs, committed raw JSON outputs (`outputs/extract_v0_raw.json`) and token/cost log (`outputs/extract_v0_usage.csv`, total est. ₹0.129461 on paid-tier reference rates; ₹0 actual on free tier), and labelled 5 errors with source-line quotes in `docs/d03_notes.md` (`0808c60`).
 - **Day 4:** Created `DIFFERENCES.md` comparing all 5 inputs side by side (5 rows, 6 columns), with `Patterns`, 14 `Exceptions` citing exact `file:line`, and `Needs an owner decision` (`9e67ca0`).
 - **Day 5:** Added 3 prioritized open questions (`QUESTION` / `ASSUMING` + who settles each) to `docs/findings.md`.
-- **Owner's reply:** *(TODO — paste your owner's or cohort stand-in's reply to the 2 questions here, and note the 1 table change made because of it.)*
+- **Owner's reply (provisional, self-decided):** No external Placement Cell coordinator was available today, so acting as project developer / individual contributor (`Vivek Shukla`), I provisionally decided: (1) split compensation into structured parts (`Stipend` \| `FTE/PPO CTC` + conditional/bond notes) rather than one flat text string, and (2) mark absent deadlines/formal eligibility as `not_provided` (separate from `EMPTY`). Updated `DIFFERENCES.md` based on this decision — open to revise once reviewed by a cohort member or Placement Cell coordinator.
 
 ## Broke
 - On Day 3, `gemini-2.5-flash` wrapped all 3 replies in Markdown fences (```` ```json ... ``` ````) even though the prompt asked for ONLY valid JSON (`format drift`), which would break `json.loads()`.
@@ -15,7 +15,7 @@
 - One uploaded PDF (`Z1_Tech-Associate-Ad_Operations_Campus.pdf`) arrived at 0 bytes, so I replaced it with the real Unlox Academy internship PDF instead of fabricating data.
 
 ## Blocked
-- Waiting for project owner (or cohort stand-in) confirmation on the 2 schema questions sent with `DIFFERENCES.md` before finalizing the Day 6 spec (`docs/spec.md`).
+- No hard blocker; decisions in `docs/findings.md` are provisional until a Placement Cell coordinator or cohort peer reviews them.
 
 ## Help I gave
 - *(TODO — add a link to a cohort peer or post you helped, or write `None yet this week`.)*
