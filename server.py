@@ -167,9 +167,14 @@ async def api_export_csv(request: Request) -> Response:
     )
 
 
+async def health(_: Request) -> JSONResponse:
+    return JSONResponse({"status": "ok", "model": DEFAULT_MODEL})
+
+
 app = Starlette(
     routes=[
         Route("/", homepage, methods=["GET"]),
+        Route("/health", health, methods=["GET"]),
         Route("/api/samples", list_samples, methods=["GET"]),
         Route("/api/sample/{sample_id}", get_sample, methods=["GET"]),
         Route("/api/extract", api_extract, methods=["POST"]),
