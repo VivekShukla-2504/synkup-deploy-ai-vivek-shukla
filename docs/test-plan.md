@@ -11,3 +11,24 @@ Started on **Day 7** from [`docs/spec.md`](spec.md). All three tests start as `x
 ## What Counts as a Pass
 - Every `xfail` test flips to **passing** once `src/extract.py` implements the contract without weakening assertions.
 - No existing smoke test (`tests/test_smoke.py`) regresses.
+
+## Eval Set & Exact-Match Scores (Day 18)
+
+- **`n`:** `8` cases stored in [`evals/cases.jsonl`](../evals/cases.jsonl)
+- **How they were picked:** All 5 real anonymized notices plus 3 targeted broken variants:
+  - **3 normal:** `input_01_secpod.txt`, `input_04_aihifusion.txt`, `input_05_unlox.txt`
+  - **4 edge:** `input_02_epam.txt` (missing eligibility & deadline), `input_03_recruit_crm.txt` (multi-stage conditional pay & onboarding date), `dirty_01_removed_salary.txt` (no salary), `dirty_02_empty_deadline.txt` (blank deadline)
+  - **1 failure/regression:** `dirty_05_second_role.txt` (unconditional second role from `FOUND.md`)
+- **Measured scores (`python evals/score.py`, raw predictions in `outputs/d18_preds.json`):**
+
+| Field | Exact Match Score |
+| :--- | :---: |
+| `company_name` | **8/8** |
+| `fte_ctc` | **7/8** |
+| `internship_stipend` | **6/8** |
+| `location` | **8/8** |
+| `application_deadline` | **8/8** |
+| `is_conditional_fte` | **8/8** |
+
+- **Automated check:** `tests/test_evals.py::test_eval_cases_all_rows_match_expected_values` runs every row in `evals/cases.jsonl` in CI with no API quota.
+- **What we did not test:** Binary PDF/OCR parsing (out of scope per Day 8), non-English/Devanagari notices, live API outages/`429` rate limits inside `evals/score.py`, `eligibility` exact wording (varies across runs — tested via property test instead), and unit normalization (e.g., `Rs 8,00,000 p.a.` vs `₹8 LPA`).

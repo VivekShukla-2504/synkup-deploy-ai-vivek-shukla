@@ -1,0 +1,155 @@
+{
+  "c1_secpod_normal": {
+    "company_name": "SecPod",
+    "job_role": "Software Engineer – Python/C++ (Fresher)",
+    "employment_type": "Full-time",
+    "internship_stipend": "₹25,000 per month",
+    "internship_duration": "6 months",
+    "traineeship_stipend": null,
+    "fte_ctc": "₹8 LPA",
+    "is_conditional_fte": null,
+    "bond_amount": null,
+    "location": "Bengaluru",
+    "eligibility": "MCA/MTech",
+    "application_deadline": "September 28, 2026, 11:59 AM",
+    "onboarding_date": null,
+    "application_link": "https://forms.example.com/placement-registration-01",
+    "flags": []
+  },
+  "c2_aihifusion_normal": {
+    "company_name": "AIHIFusion Technologies",
+    "job_role": "Associate Software Engineer",
+    "employment_type": "Internship + FTE",
+    "internship_stipend": "25,823/- per Month",
+    "internship_duration": "Degree completion",
+    "traineeship_stipend": null,
+    "fte_ctc": "Rs 5.00 LPA",
+    "is_conditional_fte": null,
+    "bond_amount": "Rs.2.25 Lacs for 1 Year",
+    "location": "Delhi / Gurugram",
+    "eligibility": "B.Tech. / B.E. / M Tech. / MCA (Must have done BCA) from Computer Science (CSE) or equivalent stream, Information Technology (IT), Electronics & Communication (ECE); Candidates must have a minimum of 70% throughout 10th, 12th, UG, and PG, with at least 70% in Mathematics in both 10th and 12th; No Current Backlogs.",
+    "application_deadline": null,
+    "onboarding_date": null,
+    "application_link": "hr_example@aihifusion.example",
+    "flags": [
+      "missing_application_deadline"
+    ]
+  },
+  "c3_unlox_normal": {
+    "company_name": "Unlox Academy",
+    "job_role": "Business Development Associate",
+    "employment_type": "Internship",
+    "internship_stipend": "₹18,000 per month + Up to ₹12,000 performance-based incentives",
+    "internship_duration": "6 months (can be reduced to 3 months based on performance)",
+    "traineeship_stipend": null,
+    "fte_ctc": "5 to 7 LPA",
+    "is_conditional_fte": true,
+    "bond_amount": null,
+    "location": "HSR Layout, Bengaluru",
+    "eligibility": "UG/PG students (pursuing or completed)",
+    "application_deadline": null,
+    "onboarding_date": null,
+    "application_link": "support@unlox.example",
+    "flags": [
+      "missing_application_deadline",
+      "conditional_fte_offer"
+    ]
+  },
+  "c4_epam_edge": {
+    "company_name": "EPAM Systems",
+    "job_role": "AI-Native Software Engineering Intern",
+    "employment_type": "Internship + Full-Time",
+    "internship_stipend": "INR 27,500/month",
+    "internship_duration": "5 months",
+    "traineeship_stipend": null,
+    "fte_ctc": "INR 8.48 LPA",
+    "is_conditional_fte": true,
+    "bond_amount": null,
+    "location": "Hyderabad, Coimbatore, and Chennai",
+    "eligibility": null,
+    "application_deadline": null,
+    "onboarding_date": null,
+    "application_link": null,
+    "flags": [
+      "missing_application_deadline",
+      "conditional_fte_offer"
+    ]
+  },
+  "c5_recruit_crm_edge": {
+    "company_name": "Recruit CRM",
+    "job_role": "Trainee Software Engineer",
+    "employment_type": "Full-Time",
+    "internship_stipend": "INR 7,500/month",
+    "internship_duration": "3 months",
+    "traineeship_stipend": "INR 20,000/month",
+    "fte_ctc": "INR 9,00,000 per annum",
+    "is_conditional_fte": true,
+    "bond_amount": null,
+    "location": "Remote",
+    "eligibility": "BE / B. Tech / BCA / B.Sc. / MTech / MCA /M.Sc. in Computers finishing graduation/post-graduation in the year 2027",
+    "application_deadline": null,
+    "onboarding_date": "5th October 2026",
+    "application_link": null,
+    "flags": [
+      "missing_application_deadline",
+      "conditional_fte_offer",
+      "multi_stage_compensation",
+      "unresolved_link_placeholder"
+    ]
+  },
+  "c6_removed_salary_edge": {
+    "company_name": "SecPod",
+    "job_role": "Software Engineer – Python/C++ (Fresher)",
+    "employment_type": "Full-time",
+    "internship_stipend": null,
+    "internship_duration": "6 months",
+    "traineeship_stipend": null,
+    "fte_ctc": null,
+    "is_conditional_fte": null,
+    "bond_amount": null,
+    "location": "Bengaluru",
+    "eligibility": "MCA/MTech 2026 and 2027 batches",
+    "application_deadline": "September 28, 2026, 11:59 AM",
+    "onboarding_date": null,
+    "application_link": "https://forms.example.com/placement-registration-01",
+    "flags": [
+      "salary_missing"
+    ]
+  },
+  "c7_empty_deadline_edge": {
+    "company_name": "SecPod",
+    "job_role": "Software Engineer – Python/C++ (Fresher)",
+    "employment_type": "Full-time",
+    "internship_stipend": "₹25,000 per month",
+    "internship_duration": "6 months",
+    "traineeship_stipend": null,
+    "fte_ctc": "₹8 LPA",
+    "is_conditional_fte": null,
+    "bond_amount": null,
+    "location": "Bengaluru",
+    "eligibility": "MCA/MTech",
+    "application_deadline": null,
+    "onboarding_date": null,
+    "application_link": "https://forms.example.com/placement-registration-01",
+    "flags": [
+      "missing_application_deadline"
+    ]
+  },
+  "c8_second_role_failure": {
+    "company_name": "SecPod",
+    "job_role": "Software Engineer – Python/C++ (Fresher) / QA Automation Engineer – Python",
+    "employment_type": "Full-time",
+    "internship_stipend": "₹25,000 per month",
+    "internship_duration": "6 months",
+    "traineeship_stipend": null,
+    "fte_ctc": "₹8 LPA (Role 1), ₹6 LPA (Role 2)",
+    "is_conditional_fte": null,
+    "bond_amount": null,
+    "location": "Bengaluru",
+    "eligibility": "MCA/MTech (2026 and 2027 batches)",
+    "application_deadline": "September 28, 2026, 11:59 AM",
+    "onboarding_date": null,
+    "application_link": "https://forms.example.com/placement-registration-01",
+    "flags": []
+  }
+}
