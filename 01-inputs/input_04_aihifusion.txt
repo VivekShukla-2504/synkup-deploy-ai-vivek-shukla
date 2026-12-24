@@ -1,0 +1,46 @@
+Hiring Notice
+AIHIFusion Technologies
+
+AIHIFusion Technologies Private Limited is a specialized Artificial Intelligence solutions company. Our advanced cutting-edge AI models and solutions allow our global customers to unlock their full potential and drive positive change in the world across various industries such as Banking, Fashion etc. With our deep expertise in AI/ML/DL, our solutions are helping our customers take their offerings to market much more quickly and creating true business value. We take pride in having an amazing team that is obsessed to deliver excellence to our customers through continuous innovation and proactiveness.
+
+Why should you join AIHIFusion?
+We are a team of very talented and passionate engineers who are not users, but creators of leading technology in the AI, ML and Deep Learning space. The problems we are working on are unique enough, but what makes this all the more fun is the kind of minds we are working “WITH” to solve these problems. Young engineers who have joined us say that they really enjoy the additional learning they get under the strong hands-on technical team.
+The other reason which we are very proud of stating, as the reason to join AIHIFusion is the fact that we at AIHIFusion follow a truly product-oriented mindset when it comes to our work environment. This differentiates us from most of the other organizations in the National Capital Region operating in this space. We have a culture of open communication and supportive learning for freshers and this goes a long way in creating the perfect work environment which engineers like “YOU” are looking for.
+Finally, joining a company which is on a fast growth path means that you will work in a high growth environment where the right attitude and proven talent will mark you for growth in a way that would not be possible in other much larger herd mentality “IT” Companies.
+If this excites you, we are eager to have you onboard at AIHIFusion. Best of luck for your selection process.
+
+CAMPUS RECRUITMENT - 2027 Passing Out Batch
+
+Company: AIHIFusion Technologies
+Batch: 2027
+Website: www.aihifusion.example
+Job title: Associate Software Engineer
+Skills Required:
+- Strong in C++/Python software development
+- Good knowledge of Data Structures and Algorithms
+- Hands-on experience of using generative AI tools for coding and building projects using LLM APIs
+- Knowledge of Dockers is a plus
+- GIT, Gerrit, Make/CMake knowledge is desired
+- Passionate problem solver with proficiency in Mathematics
+Job Location: Delhi / Gurugram
+Eligible Degrees: B.Tech. / B.E. / M Tech. / MCA (Must have done BCA)
+Eligible Branches:
+- Computer Science (CSE) or equivalent stream
+- Information Technology (IT)
+- Electronics & Communication (ECE)
+Eligibility:
+- Candidates must have a minimum of 70% throughout 10th, 12th, UG, and PG, with at least 70% in Mathematics in both 10th and 12th.
+- No Current Backlogs.
+Internship:
+- Duration: Degree completion
+- Stipend: 25,823/- per Month (CTC)
+CTC: Rs 5.00 LPA after internship completion
+Service Agreement: 1 Year for Rs.2.25 Lacs
+Recruitment Process:
+- Written Test - Aptitude and Programming
+- Technical Interviews
+- HR Interview
+How to apply?:
+- Reach out:
+  - To your placement coordinator for more details
+  - AIHIFusion HR at hr_example@aihifusion.example marking CC to your placement coordinator
