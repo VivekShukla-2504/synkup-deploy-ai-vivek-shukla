@@ -10,3 +10,25 @@ Started on **Day 22**, implementing the 6 failure rows from [`docs/spec.md`](doc
 | `rate_limited_429` | `retry` *(max 2, backoff)* | `_call_model()` / `_classify_retryable()` | `tests/test_hardening.py::test_429_retries_then_raises_rate_limited` | `"Rate limit reached (429). Please wait a moment and try again."` *(11 words)* | Matches spec; backoff uses `0.5 * 2**attempt` seconds with injected `sleep_fn` for fast tests. |
 | `invalid_json_response` *(invalid or cut-off reply)* | `retry` *(once)* | `extract_notice()` | `tests/test_hardening.py::test_cutoff_model_reply_flags_invalid_json_response` | `"Model reply was invalid or cut off. Please review this notice manually."` *(12 words)* | After the 2nd failure, returns explicit `flags: ["shape_invalid", "invalid_json_response"]` rather than raw unparsed text. |
 | `input_too_long` | `reject` | `extract_notice()` | `tests/test_hardening.py::test_input_too_long_is_rejected` | `"Notice is too long to process in one call. Shorten or split the file."` *(14 words)* | Uses `MAX_INPUT_CHARS = 40,000` (simple character guard) instead of calling a tokenizer before the API call. |
+
+## Log Excerpt (`run.log`)
+
+Verified with `Select-String -Pattern "notice-d23-demo" run.log` (zero API keys, zero raw notices, zero PII):
+
+```text
+ts=2026-12-24T08:11:26.573998+00:00 event=run_start input_id=notice-d23-demo
+ts=2026-12-24T08:11:26.673348+00:00 event=retry_warning input_id=notice-d23-demo flag=rate_limited_429 attempt=1 wait_s=0.635 source=backoff_jitter
+ts=2026-12-24T08:11:26.674401+00:00 event=run_end input_id=notice-d23-demo status=ok flags=missing_application_deadline
+```
+
+## Cost per Run (Day 24 Measured, `gemini-3.5-flash-lite`, `n = 10`)
+
+- **Before compact prompt (`src/prompt.txt`):** `₹0.013815 / input` (`₹13.81 / 1,000`, `₹138.15 / 10,000`)
+- **After compact prompt (`src/prompt_compact.txt`):** **`₹0.011543 / input`** (**`-16.4%`**, `₹11.54 / 1,000`, `₹115.43 / 10,000`)
+- Pricing ref date: `2026-12-24` (`$0.10/1M` in, `$0.40/1M` out, `USD/INR = 84.0`; actual Free Tier charge = **₹0**).
+
+## Secret & History Audit (Day 25)
+
+- `git log --all --stat -- .env data/private/` → **empty** (never committed).
+- `git log -p` pattern scan (`AIza|sk-|GEMINI_API_KEY=.{5,}`) → **only** `.env.example` placeholder (`your_gemini_api_key_here`), now blank (`GEMINI_API_KEY=`).
+- **Status:** **PASS — repo holds no live API keys or private originals.**

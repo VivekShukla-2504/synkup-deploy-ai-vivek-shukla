@@ -32,3 +32,18 @@ Started on **Day 7** from [`docs/spec.md`](spec.md). All three tests start as `x
 
 - **Automated check:** `tests/test_evals.py::test_eval_cases_all_rows_match_expected_values` runs every row in `evals/cases.jsonl` in CI with no API quota.
 - **What we did not test:** Binary PDF/OCR parsing (out of scope per Day 8), non-English/Devanagari notices, live API outages/`429` rate limits inside `evals/score.py`, `eligibility` exact wording (varies across runs — tested via property test instead), and unit normalization (e.g., `Rs 8,00,000 p.a.` vs `₹8 LPA`).
+
+## Failure Path Tests (Days 22–25 — `tests/test_hardening.py`)
+
+Every test asserts the specific `ExtractionError.flag` or output flag (never a generic `Exception`):
+
+| Failure Flag | Test | Status |
+| :--- | :--- | :--- |
+| `invalid_input_file` | `test_garbage_image_renamed_to_txt_is_rejected` | `PASS` |
+| `input_too_long` | `test_input_too_long_is_rejected` | `PASS` |
+| `field_parse_error` | `test_field_parse_error_returns_partial_with_flag` | `PASS` |
+| `api_unavailable` (timeout) | `test_timeout_retries_then_raises_api_unavailable`, `test_timeout_uses_backoff_plus_jitter_and_stops_after_3_tries`, `test_non_retryable_500_does_not_retry` | `PASS` |
+| `rate_limited_429` | `test_429_retries_then_raises_rate_limited`, `test_429_respects_retry_after_and_stops_after_3_tries` | `PASS` |
+| `invalid_json_response` | `test_cutoff_model_reply_flags_invalid_json_response` | `PASS` |
+| User messages ≤ 20 words | `test_user_messages_are_20_words_or_fewer` | `PASS` |
+| Safe `run.log` (no PII/keys) | `test_run_log_contains_full_story_without_pii_or_keys` | `PASS` |
