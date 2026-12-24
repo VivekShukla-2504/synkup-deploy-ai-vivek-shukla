@@ -57,3 +57,16 @@ Analyzed across the **3 supplied inputs**:
 - **MISSING:** Field does not exist anywhere in the document.
 
 *(None of the 3 inputs contained an `EMPTY` field label with a blank value.)*
+
+## Open Questions (Day 5)
+
+Ordered so the item that changes the extractor design **most** comes first:
+
+1. **QUESTION — Compensation schema (single text vs. structured stages):** All 5 real inputs mix monthly stipends, multi-stage training pay, conditional FTE/PPO CTC, incentives, or service bonds (see `DIFFERENCES.md`). Should the output table keep one `salary` string or split into separate fields (`internship_stipend`, `traineeship_stipend`, `fte_ctc_min`, `fte_ctc_max`, `is_conditional`, `bond_amount`)?
+   - **Who settles it:** Project owner (Placement Cell / Coordinator) — or a cohort member standing in if the owner is unavailable.
+2. **QUESTION — Missing `application_deadline` and formal `eligibility`:** Four of 5 JDs omit an application deadline, and EPAM omits degree/batch/CGPA eligibility entirely. Should absent fields store `null` (empty), or an explicit `"not_provided"` flag?
+   - **Who settles it:** Project owner (Placement Cell / Coordinator).
+3. **ASSUMING — Non-deadline dates stay separate from `application_deadline`:** Currently assuming dates like `"The batch will be onboarded 5th October 2026"` (`01-inputs/input_03_recruit_crm.txt:51`) belong in a separate `onboarding_date` field (or are ignored) rather than placed in `application_deadline`.
+   - **Who settles it:** Project owner (Placement Cell / Coordinator) — confirm whether students want `onboarding_date` tracked in the final table.
+
+> **Stand-in note:** If the project owner does not reply today, send the first two questions to a cohort member standing in, record their reply here and in `weekly/week-01.md`, and note that a cohort stand-in answered.
