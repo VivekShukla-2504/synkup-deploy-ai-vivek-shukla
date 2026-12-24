@@ -73,3 +73,18 @@ Ordered so the item that changes the extractor design **most** comes first:
 > - **Q1 (Compensation schema):** Split compensation into structured parts (`Stipend`, `FTE/PPO CTC`, plus conditional/bond notes) instead of one flat string — updated `DIFFERENCES.md` table accordingly.
 > - **Q2 (Missing values):** Use explicit `not_provided` status for absent deadlines and formal eligibility (marked `not_provided` in `DIFFERENCES.md` alongside **MISSING**).
 > - **Q3 (Non-deadline dates):** Keep `onboarding_date` separate from `application_deadline`.
+
+## Dirty Input Runs (Day 12)
+
+Six broken variants of `01-inputs/input_01_secpod.txt` saved in `data/dirty/` and run through `src/extract.py` (`gemini-3.5-flash-lite`) **with no code fixes applied yet**. Raw outputs saved in `outputs/d12_dirty_runs.json`.
+
+| Input File | Break Applied | What We Got | Label |
+| :--- | :--- | :--- | :--- |
+| `data/dirty/dirty_01_removed_salary.txt` | Removed `Stipend` and `Direct FTE CTC` lines | `internship_stipend: null`, `traineeship_stipend: null`, `fte_ctc: null`, `flags: ["salary_missing"]` | **PASS** |
+| `data/dirty/dirty_02_empty_deadline.txt` | Kept `*Deadline:*` label with blank value | `application_deadline: null`, `flags: ["missing_application_deadline"]`, but `eligibility` dropped `(2026 and 2027 batches)` | **PARTIAL / inconsistency** |
+| `data/dirty/dirty_03_unit_change.txt` | Changed `₹25,000 per month` → `Rs 25,000/- p.m.` and `₹8 LPA` → `Rs 8,00,000 p.a.` | Extracted verbatim (`"Rs 25,000/- p.m."`, `"Rs 8,00,000 p.a."`) — accurate, not normalized | **PASS (format drift)** |
+| `data/dirty/dirty_04_linebreak_value.txt` | Split `Software Engineer –\nPython/C++` and `Benga\nluru` across lines | Cleanly rejoined role and `Bengaluru`; all other fields intact | **PASS** |
+| `data/dirty/dirty_05_second_role.txt` | Added a second role (`QA Automation Engineer – Python`, `₹6 LPA`) | Merged both roles/CTCs into one string **and falsely set `is_conditional_fte: true` + `conditional_fte_offer` flag** despite no conditional wording | **FAIL (invention / overconfidence)** |
+| `data/dirty/dirty_06_hinglish.txt` | Added Hinglish line (`final stipend interview ke baad confirm hoga`) | Returned `"₹25,000 per month"` with `flags: []` — dropped the Hinglish condition that the final stipend is unconfirmed | **FAIL (omission)** |
+
+*(No code or prompt changes were made on Day 12. Real mistakes above are saved for Day 13 prompt tuning and Day 17 `FOUND.md`.)*
