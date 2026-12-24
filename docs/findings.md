@@ -88,3 +88,20 @@ Six broken variants of `01-inputs/input_01_secpod.txt` saved in `data/dirty/` an
 | `data/dirty/dirty_06_hinglish.txt` | Added Hinglish line (`final stipend interview ke baad confirm hoga`) | Returned `"₹25,000 per month"` with `flags: []` — dropped the Hinglish condition that the final stipend is unconfirmed | **FAIL (omission)** |
 
 *(No code or prompt changes were made on Day 12. Real mistakes above are saved for Day 13 prompt tuning and Day 17 `FOUND.md`.)*
+
+## Prompt Change Before vs. After (Day 13)
+
+Moved prompt to `src/prompt.txt`, added `response_schema` + Pydantic `model_validate_json`, and added retry-once with `shape_invalid` flag.
+
+**One-line prompt change (`src/prompt.txt:17`):**
+- **Before:** `- application_link (string or null)`
+- **After:** `- application_link (string or null — must be an actual URL or email; use null if the notice only says "LINK" or has no URL)`
+
+Raw outputs saved in `outputs/d13_before.json` and `outputs/d13_after.json`.
+
+| Input | Field | Earlier Baseline (Day 3 / Day 12) | Prompt v1 (`d13_before.json`) | Prompt v2 (`d13_after.json`) | Result |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `dirty_05_second_role.txt` | `is_conditional_fte` | `true` *(invented)* | `null` | `null` | **Fixed** (no invention) |
+| `dirty_05_second_role.txt` | `fte_ctc` | `"₹8 LPA / ₹6 LPA"` | `"₹8 LPA"` | `"₹8 LPA"` | Second-role CTC still omitted |
+| `input_02_epam.txt` | `eligibility` | Stitched skills bullets *(overconfidence)* | `null` | `null` | **Fixed** (stays `null`) |
+| `input_03_recruit_crm.txt` | `application_link` | *(not extracted on Day 3)* | `"LINK"` *(placeholder as value)* | `null` + `unresolved_link_placeholder` flag | **Fixed by 1-line change** |

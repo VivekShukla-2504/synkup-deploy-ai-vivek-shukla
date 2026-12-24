@@ -1,0 +1,69 @@
+[
+  {
+    "file": "data/dirty/dirty_05_second_role.txt",
+    "result": {
+      "company_name": "SecPod",
+      "job_role": "Software Engineer – Python/C++ (Fresher) / QA Automation Engineer – Python",
+      "employment_type": "Full-time",
+      "internship_stipend": "₹25,000 per month",
+      "internship_duration": "6 months",
+      "traineeship_stipend": null,
+      "fte_ctc": "₹8 LPA",
+      "is_conditional_fte": null,
+      "bond_amount": null,
+      "location": "Bengaluru",
+      "eligibility": "MCA/MTech (2026 and 2027 batches)",
+      "application_deadline": "September 28, 2026, 11:59 AM",
+      "onboarding_date": null,
+      "application_link": "https://forms.example.com/placement-registration-01",
+      "flags": []
+    }
+  },
+  {
+    "file": "01-inputs/input_02_epam.txt",
+    "result": {
+      "company_name": "EPAM Systems",
+      "job_role": "AI-Native Software Engineering Intern",
+      "employment_type": "Internship + Full-Time Employee",
+      "internship_stipend": "INR 27,500/month",
+      "internship_duration": "5-month",
+      "traineeship_stipend": null,
+      "fte_ctc": "INR 8.48 LPA",
+      "is_conditional_fte": true,
+      "bond_amount": null,
+      "location": "Hyderabad, Coimbatore, and Chennai",
+      "eligibility": null,
+      "application_deadline": null,
+      "onboarding_date": null,
+      "application_link": null,
+      "flags": [
+        "missing_application_deadline",
+        "conditional_fte_offer"
+      ]
+    }
+  },
+  {
+    "file": "01-inputs/input_03_recruit_crm.txt",
+    "result": {
+      "company_name": "Recruit CRM",
+      "job_role": "Trainee Software Engineer",
+      "employment_type": "Full-Time",
+      "internship_stipend": "INR 7,500/month",
+      "internship_duration": "3 months",
+      "traineeship_stipend": "INR 20,000/month",
+      "fte_ctc": "INR 9,00,000 per annum",
+      "is_conditional_fte": true,
+      "bond_amount": null,
+      "location": "Remote",
+      "eligibility": "Freshers finishing graduation/post-graduation in the year 2027 – BE / B. Tech / BCA / B.Sc. / MTech / MCA /M.Sc. in Computers",
+      "application_deadline": null,
+      "onboarding_date": "5th October 2026",
+      "application_link": "LINK",
+      "flags": [
+        "missing_application_deadline",
+        "conditional_fte_offer",
+        "multi_stage_compensation"
+      ]
+    }
+  }
+]

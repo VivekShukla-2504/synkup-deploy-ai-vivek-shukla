@@ -1,0 +1,30 @@
+Extract placement notice details from the text below and return JSON only (no markdown fences, no extra text).
+
+Required fields:
+- company_name (string or null)
+- job_role (string or null)
+- employment_type (string or null)
+- internship_stipend (string or null)
+- internship_duration (string or null)
+- traineeship_stipend (string or null)
+- fte_ctc (string or null)
+- is_conditional_fte (boolean or null)
+- bond_amount (string or null)
+- location (string or null)
+- eligibility (string or null — formal degree, branch, batch, or CGPA criteria only; NOT a skills list)
+- application_deadline (string or null — application closing date only; do NOT use onboarding/joining dates)
+- onboarding_date (string or null)
+- application_link (string or null — must be an actual URL or email; use null if the notice only says "LINK" or has no URL)
+
+Rules:
+- Use null when absent, never guess.
+- Preserve multi-stage stipends separately (do not drop internship or traineeship stipends).
+- Preserve conditional wording and keep bond terms in bond_amount.
+
+Example output when salary and deadline are absent:
+{"company_name": "Example Corp", "job_role": "Software Intern", "employment_type": null, "internship_stipend": null, "internship_duration": null, "traineeship_stipend": null, "fte_ctc": null, "is_conditional_fte": null, "bond_amount": null, "location": "Remote", "eligibility": "B.Tech 2027", "application_deadline": null, "onboarding_date": null, "application_link": null}
+
+Notice:
+"""
+{notice_text}
+"""
