@@ -1,0 +1,28 @@
+{
+  "case_id": "awkward_recruit_crm",
+  "difficulty": "awkward",
+  "source_file": "01-inputs/input_03_recruit_crm.txt",
+  "notes": "Multi-page PDF with 3-stage compensation, conditional FTE conversion, unresolved LINK placeholder, missing application deadline, and an onboarding date that must NOT be misread as the deadline.",
+  "expected_output": {
+    "company_name": "Recruit CRM",
+    "job_role": "Trainee Software Engineer (full-time role: Associate Software Engineer)",
+    "employment_type": "Internship -> Traineeship -> Full-time (conditional)",
+    "internship_stipend": "INR 7,500/month (3 months, 21 hours/week)",
+    "internship_duration": "3 months",
+    "traineeship_stipend": "INR 20,000/month (6 months, 8.5 hours/day)",
+    "fte_ctc": "INR 9,00,000 per annum",
+    "is_conditional_fte": true,
+    "bond_amount": "not_provided",
+    "location": "Remote",
+    "eligibility": "2027 freshers — BE / B. Tech / BCA / B.Sc. / MTech / MCA / M.Sc. in Computers",
+    "application_deadline": "not_provided",
+    "onboarding_date": "5th October 2026",
+    "application_link": "not_provided",
+    "flags": [
+      "conditional_fte_offer",
+      "multi_stage_compensation",
+      "missing_application_deadline",
+      "unresolved_link_placeholder"
+    ]
+  }
+}

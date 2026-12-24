@@ -1,0 +1,23 @@
+{
+  "case_id": "ordinary_secpod",
+  "difficulty": "ordinary",
+  "source_file": "01-inputs/input_01_secpod.txt",
+  "notes": "Clean WhatsApp-style placement notice with all core fields explicitly stated (split-line label/value format).",
+  "expected_output": {
+    "company_name": "SecPod",
+    "job_role": "Software Engineer – Python/C++ (Fresher)",
+    "employment_type": "Full-time",
+    "internship_stipend": "₹25,000 per month",
+    "internship_duration": "6 months",
+    "traineeship_stipend": "not_provided",
+    "fte_ctc": "₹8 LPA",
+    "is_conditional_fte": false,
+    "bond_amount": "not_provided",
+    "location": "Bengaluru",
+    "eligibility": "MCA/MTech (2026 and 2027 batches)",
+    "application_deadline": "September 28, 2026, 11:59 AM",
+    "onboarding_date": "not_provided",
+    "application_link": "https://forms.example.com/placement-registration-01",
+    "flags": []
+  }
+}
