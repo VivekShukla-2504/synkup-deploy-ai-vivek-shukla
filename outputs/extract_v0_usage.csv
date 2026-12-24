@@ -1,0 +1,4 @@
+timestamp_utc,input_file,model,tokens_in,tokens_out,estimated_cost_inr,usd_per_1m_in,usd_per_1m_out,usd_to_inr
+2026-12-24T07:07:55.571105+00:00,01-inputs/input_01_secpod.txt,gemini-2.5-flash,260,127,0.033222,0.3,2.5,84.0
+2026-12-24T07:07:55.571105+00:00,01-inputs/input_02_epam.txt,gemini-2.5-flash,783,139,0.048922,0.3,2.5,84.0
+2026-12-24T07:07:55.571105+00:00,01-inputs/input_03_recruit_crm.txt,gemini-2.5-flash,911,116,0.047317,0.3,2.5,84.0

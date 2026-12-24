@@ -1,0 +1,29 @@
+[
+  {
+    "timestamp_utc": "2026-12-24T07:07:55.571105+00:00",
+    "input_file": "01-inputs/input_01_secpod.txt",
+    "model": "gemini-2.5-flash",
+    "raw_response": "```json\n{\n  \"company_name\": \"SecPod\",\n  \"job_role\": \"Software Engineer – Python/C++ (Fresher)\",\n  \"salary\": \"₹8 LPA (Stipend: ₹25,000 per month during 6 months internship)\",\n  \"location\": \"Bengaluru\",\n  \"eligibility\": \"MCA/MTech (2026 and 2027 batches)\",\n  \"application_deadline\": \"September 28, 2026, 11:59 AM\"\n}\n```",
+    "tokens_in": 260,
+    "tokens_out": 127,
+    "estimated_cost_inr": 0.033222
+  },
+  {
+    "timestamp_utc": "2026-12-24T07:07:55.571105+00:00",
+    "input_file": "01-inputs/input_02_epam.txt",
+    "model": "gemini-2.5-flash",
+    "raw_response": "```json\n{\n  \"company_name\": \"EPAM Systems\",\n  \"job_role\": \"AI-Native Software Engineering Intern\",\n  \"salary\": \"Internship — INR 27,500/month | Full-Time — INR 8.48 LPA\",\n  \"location\": \"Hyderabad, Coimbatore, and Chennai\",\n  \"eligibility\": \"Solid fundamentals in at least one programming language (Java, Python, JavaScript/TypeScript, or C#) and a basic understanding of OOP and data structures; basic familiarity with Git and command-line tools; engineering graduates\",\n  \"application_deadline\": null\n}\n```",
+    "tokens_in": 783,
+    "tokens_out": 139,
+    "estimated_cost_inr": 0.048922
+  },
+  {
+    "timestamp_utc": "2026-12-24T07:07:55.571105+00:00",
+    "input_file": "01-inputs/input_03_recruit_crm.txt",
+    "model": "gemini-2.5-flash",
+    "raw_response": "```json\n{\n  \"company_name\": \"Recruit CRM\",\n  \"job_role\": \"Trainee Software Engineer\",\n  \"salary\": \"INR 9,00,000 per annum\",\n  \"location\": \"Remote\",\n  \"eligibility\": \"Freshers finishing graduation/post-graduation in 2027 – BE / B. Tech / BCA / B.Sc. / MTech / MCA / M.Sc. in Computers\",\n  \"application_deadline\": null\n}\n```",
+    "tokens_in": 911,
+    "tokens_out": 116,
+    "estimated_cost_inr": 0.047317
+  }
+]
