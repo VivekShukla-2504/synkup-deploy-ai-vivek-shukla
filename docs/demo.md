@@ -25,7 +25,8 @@
 ## Recording Checklist (Day 29)
 - Screen + voice only — **keep `.env`, API keys, `data/private/`, phone numbers, and marks out of the recording.**
 - Target length: `≤ 3:00` (hard limit: `3:15`).
-- **Demo video link:** *(TODO — paste signed-out-tested link on Day 29.)*
+- **Day 14 first working demo video:** https://drive.google.com/file/d/1uddEE537xtkWOkYhqmD5oMGvGSSls90J/view?usp=drivesdk
+- **Day 29 final demo video link:** *(TODO — paste signed-out-tested link on Day 29.)*
 
 ## Known Limitation (From Our Own Evals — Day 27)
 
