@@ -14,9 +14,11 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import random
 import re
 import sys
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
@@ -25,9 +27,29 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 
 ROOT = Path(__file__).resolve().parent.parent
 PROMPT_PATH = ROOT / "src" / "prompt.txt"
+DEFAULT_LOG_PATH = ROOT / "run.log"
 DEFAULT_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 MAX_INPUT_CHARS = 40_000
-MAX_RETRIES = 2
+MAX_RETRIES = 2  # 1 initial try + 2 retries = 3 tries total
+
+
+def _log_event(
+    log_path: Path | None,
+    event: str,
+    input_id: str,
+    **fields: Any,
+) -> None:
+    """Append one safe structured event line to run.log (no API keys, no raw notice/PII)."""
+    if log_path is None:
+        return
+    ts = datetime.now(timezone.utc).isoformat()
+    parts = [f"ts={ts}", f"event={event}", f"input_id={input_id}"]
+    for k, v in fields.items():
+        if v is not None:
+            parts.append(f"{k}={v}")
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    with log_path.open("a", encoding="utf-8") as fh:
+        fh.write(" ".join(parts) + "\n")
 
 USER_MESSAGES = {
     "invalid_input_file": "Invalid input file. Please provide a non-empty UTF-8 .txt placement notice.",
@@ -218,7 +240,10 @@ def _call_model(
     model: str,
     prompt: str,
     *,
+    input_id: str = "unknown",
+    log_path: Path | None = None,
     sleep_fn: Callable[[float], None] = time.sleep,
+    jitter_fn: Callable[[], float] = lambda: random.uniform(0.0, 0.25),
 ) -> str:
     last_flag: str | None = None
     for attempt in range(MAX_RETRIES + 1):
@@ -238,12 +263,24 @@ def _call_model(
         except Exception as exc:
             retry_flag = _classify_retryable(exc)
             if retry_flag is None:
-                # Non-retryable error: fail fast with clean api_unavailable message.
+                _log_event(log_path, "error", input_id, flag="api_unavailable", attempt=attempt + 1)
                 raise ExtractionError("api_unavailable", type(exc).__name__) from exc
             last_flag = retry_flag
             if attempt < MAX_RETRIES:
-                sleep_fn(0.5 * (2**attempt))
+                retry_after = getattr(exc, "retry_after", None)
+                wait_s = float(retry_after) if retry_after is not None else round(0.5 * (2**attempt) + jitter_fn(), 3)
+                _log_event(
+                    log_path,
+                    "retry_warning",
+                    input_id,
+                    flag=retry_flag,
+                    attempt=attempt + 1,
+                    wait_s=wait_s,
+                    source="retry_after" if retry_after is not None else "backoff_jitter",
+                )
+                sleep_fn(wait_s)
             else:
+                _log_event(log_path, "retries_exhausted", input_id, flag=last_flag, attempts=attempt + 1)
                 raise ExtractionError(last_flag, type(exc).__name__) from exc
     raise ExtractionError(last_flag or "api_unavailable")
 
@@ -255,13 +292,22 @@ def extract_notice(
     model: str | None = None,
     prompt_template: str | None = None,
     sleep_fn: Callable[[float], None] = time.sleep,
+    jitter_fn: Callable[[], float] = lambda: random.uniform(0.0, 0.25),
+    input_id: str | None = None,
+    log_path: Path | None = None,
 ) -> dict[str, Any]:
-    """Extract, validate with Pydantic, retry only timeouts/429 or single JSON fix."""
+    """Extract, validate with Pydantic, retry only timeouts/429 (max 3 tries) or single JSON fix."""
+    safe_id = input_id or compute_input_hash("notice", text if isinstance(text, str) else "")
+    _log_event(log_path, "run_start", safe_id)
+
     if not isinstance(text, str) or not text.strip():
+        _log_event(log_path, "run_end", safe_id, status="rejected", flag="invalid_input_file")
         raise ExtractionError("invalid_input_file", "notice text is empty")
     if "\x00" in text:
+        _log_event(log_path, "run_end", safe_id, status="rejected", flag="invalid_input_file")
         raise ExtractionError("invalid_input_file", "binary data in notice text")
     if len(text) > MAX_INPUT_CHARS:
+        _log_event(log_path, "run_end", safe_id, status="rejected", flag="input_too_long")
         raise ExtractionError(
             "input_too_long",
             f"{len(text)} chars exceeds limit of {MAX_INPUT_CHARS}",
@@ -272,24 +318,51 @@ def extract_notice(
     template = prompt_template if prompt_template is not None else load_prompt_template()
     prompt = template.replace("{notice_text}", text)
 
-    raw_text = _call_model(active_client, active_model, prompt, sleep_fn=sleep_fn)
+    try:
+        raw_text = _call_model(
+            active_client,
+            active_model,
+            prompt,
+            input_id=safe_id,
+            log_path=log_path,
+            sleep_fn=sleep_fn,
+            jitter_fn=jitter_fn,
+        )
+    except ExtractionError as exc:
+        _log_event(log_path, "run_end", safe_id, status="failed", flag=exc.flag)
+        raise
+
     cleaned = strip_code_fences(raw_text)
 
     try:
         validated = NoticeExtraction.model_validate_json(cleaned)
-        return normalize_output(validated.model_dump(), text)
+        result = normalize_output(validated.model_dump(), text)
+        _log_event(log_path, "run_end", safe_id, status="ok", flags=",".join(result["flags"]) or "none")
+        return result
     except (ValidationError, ValueError) as first_error:
+        _log_event(log_path, "retry_warning", safe_id, flag="invalid_json_response", attempt=1)
         retry_prompt = (
             f"{prompt}\n\n"
             f"Your previous reply failed JSON schema validation:\n{first_error}\n"
             "Return ONLY a valid JSON object matching the exact field names and types."
         )
-        retry_raw = _call_model(active_client, active_model, retry_prompt, sleep_fn=sleep_fn)
+        retry_raw = _call_model(
+            active_client,
+            active_model,
+            retry_prompt,
+            input_id=safe_id,
+            log_path=log_path,
+            sleep_fn=sleep_fn,
+            jitter_fn=jitter_fn,
+        )
         retry_cleaned = strip_code_fences(retry_raw)
         try:
             validated = NoticeExtraction.model_validate_json(retry_cleaned)
-            return normalize_output(validated.model_dump(), text)
+            result = normalize_output(validated.model_dump(), text)
+            _log_event(log_path, "run_end", safe_id, status="ok", flags=",".join(result["flags"]) or "none")
+            return result
         except (ValidationError, ValueError):
+            _log_event(log_path, "run_end", safe_id, status="rejected", flag="invalid_json_response")
             return normalize_output(
                 {},
                 text,
