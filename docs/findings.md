@@ -120,3 +120,25 @@ Price page reference date: **2026-12-24** (estimated paid-tier reference rates: 
 - **Estimated cost per run:** `₹0.010945` *(~1.1 paise)*
 - **Estimated cost per 1,000 inputs:** `₹0.010945 × 1,000 = ₹10.95`
 - **Observation:** Over **99.9%** of wall-clock latency is the network/model call (`1.38s–2.87s`); loading and Pydantic validation take `< 1.2 ms`.
+
+## Five-Run Stability Table (Day 15)
+
+Ran `01-inputs/input_01_secpod.txt` **5 times** on `gemini-3.5-flash-lite` (raw output: `outputs/d15_five_runs.json`).
+
+| Field | Stable? | Note |
+| :--- | :--- | :--- |
+| `company_name` | **Stable** | `"SecPod"` in 5/5 runs. |
+| `job_role` | **Stable** | `"Software Engineer – Python/C++ (Fresher)"` in 5/5 runs. |
+| `employment_type` | **Stable** | `"Full-time"` in 5/5 runs. |
+| `internship_stipend` | **Varies** | `"₹25,000 per month"` (runs 1–3), `"25,000 per month"` (run 4), `"•25,000 per month"` (run 5 corrupted `₹`). |
+| `internship_duration` | **Stable** | `"6 months"` in 5/5 runs. |
+| `traineeship_stipend` | **Stable** | `null` in 5/5 runs. |
+| `fte_ctc` | **Varies** | `"₹8 LPA"` (runs 1–3), `"8 LPA"` (run 4), `"•8 LPA"` (run 5 corrupted `₹`). |
+| `is_conditional_fte` | **Varies** | `null` in 4 runs, `false` in run 2. |
+| `bond_amount` | **Stable** | `null` in 5/5 runs. |
+| `location` | **Stable** | `"Bengaluru"` in 5/5 runs. |
+| `eligibility` | **Varies** | `"MCA/MTech"` in 4 runs, `"MCA/MTech, 2026 and 2027 batches"` in run 3 (covered by property test). |
+| `application_deadline` | **Stable** | `"September 28, 2026, 11:59 AM"` in 5/5 runs. |
+| `onboarding_date` | **Stable** | `null` in 5/5 runs. |
+| `application_link` | **Stable** | `"https://forms.example.com/placement-registration-01"` in 5/5 runs. |
+| `flags` | **Stable** | `[]` in 5/5 runs. |

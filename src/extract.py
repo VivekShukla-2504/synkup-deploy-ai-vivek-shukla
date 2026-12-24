@@ -9,6 +9,7 @@ Hybrid extractor:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -197,6 +198,49 @@ def extract_notice(
             return normalize_output(validated.model_dump(), text)
         except (ValidationError, ValueError):
             return normalize_output({}, text, extra_flags=["shape_invalid"])
+
+
+def compute_input_hash(source: str, content: str) -> str:
+    """Short deterministic SHA-256 fingerprint of source identifier + content."""
+    payload = f"{source}\n{content}".encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()[:16]
+
+
+def process_batch(
+    paths: list[Path],
+    store_path: Path,
+    *,
+    client: Any | None = None,
+    model: str | None = None,
+) -> list[dict[str, Any]]:
+    """Process a batch of notices idempotently, skipping already-hashed inputs."""
+    if store_path.exists():
+        records: list[dict[str, Any]] = json.loads(store_path.read_text(encoding="utf-8"))
+    else:
+        records = []
+
+    seen_hashes = {r["input_hash"] for r in records if "input_hash" in r}
+    for path in paths:
+        content = path.read_text(encoding="utf-8")
+        source_key = path.name
+        input_hash = compute_input_hash(source_key, content)
+        if input_hash in seen_hashes:
+            continue
+        extracted = extract_notice(content, client=client, model=model)
+        records.append(
+            {
+                "input_hash": input_hash,
+                "source": source_key,
+                "data": extracted,
+            }
+        )
+        seen_hashes.add(input_hash)
+
+    store_path.parent.mkdir(parents=True, exist_ok=True)
+    store_path.write_text(
+        json.dumps(records, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+    return records
 
 
 def main(argv: list[str] | None = None) -> None:

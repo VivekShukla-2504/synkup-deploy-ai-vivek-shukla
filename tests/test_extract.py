@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.extract import REQUIRED_KEYS, extract_notice, parse_cgpa
+from src.extract import REQUIRED_KEYS, extract_notice, parse_cgpa, process_batch
 
 
 class _SequenceModels:
@@ -107,3 +107,50 @@ def test_cgpa_rule_checks():
     assert parse_cgpa("7.5 CGPA") == 7.5
     assert parse_cgpa("min CGPA: 8.25") == 8.25
     assert parse_cgpa("6 LPA") is None
+
+
+# --- Day 15: property test & idempotent batch test ---
+
+
+def test_eligibility_property_holds_across_wording_variants():
+    """Property test: eligibility phrasing may vary, but core degrees must remain present."""
+    variants = [
+        '{"eligibility": "MCA/MTech", "fte_ctc": "₹8 LPA"}',
+        '{"eligibility": "MCA/MTech (2026 and 2027 batches)", "fte_ctc": "₹8 LPA"}',
+        '{"eligibility": "MCA / MTech students from 2026-27", "fte_ctc": "₹8 LPA"}',
+    ]
+    for reply in variants:
+        result = extract_notice("SecPod MCA/MTech notice", client=_SequenceClient([reply]))
+        assert result["eligibility"] is not None
+        assert "MCA" in result["eligibility"]
+        assert "MTech" in result["eligibility"]
+
+
+def test_batch_run_twice_has_no_duplicates():
+    import tempfile
+    from pathlib import Path
+
+    with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parent) as td:
+        base = Path(td)
+        files = []
+        for i in range(3):
+            p = base / f"notice_{i}.txt"
+            p.write_text(f"Company {i} hiring notice. CTC ₹{5 + i} LPA.", encoding="utf-8")
+            files.append(p)
+
+        store = base / "batch_store.json"
+        client = _SequenceClient(
+            [
+                '{"company_name": "Company 0", "fte_ctc": "₹5 LPA"}',
+                '{"company_name": "Company 1", "fte_ctc": "₹6 LPA"}',
+                '{"company_name": "Company 2", "fte_ctc": "₹7 LPA"}',
+                '{"company_name": "SHOULD_NOT_BE_CALLED"}',
+            ]
+        )
+
+        first = process_batch(files, store, client=client)
+        second = process_batch(files, store, client=client)
+
+        assert len(first) == 3
+        assert len(second) == 3
+        assert len(client.models.calls) == 3
