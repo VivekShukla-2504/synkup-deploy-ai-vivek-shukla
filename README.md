@@ -20,6 +20,7 @@ synkup-deploy-ai-vivek-shukla/
 ├── scripts/                  # extract_v0.py (Day 3), bench_d24.py (Day 24)
 ├── src/                      # extract.py, prompt.txt, prompt_compact.txt
 ├── tests/                    # test_smoke, test_spec, test_extract, test_evals, test_hardening
+├── web/                      # index.html (responsive Light/Dark UI)
 ├── weekly/                   # week-01.md through week-06.md
 ├── CHANGELOG.md
 ├── DIFFERENCES.md
@@ -27,6 +28,7 @@ synkup-deploy-ai-vivek-shukla/
 ├── HARDENING.md
 ├── run.log
 ├── pytest.ini
+├── server.py                 # Starlette/Uvicorn web server & API (.pdf/.txt, batch)
 ├── .env                      # Local secrets (ignored by Git)
 ├── .env.example              # Key name only (no value)
 ├── .gitignore
@@ -80,7 +82,7 @@ synkup-deploy-ai-vivek-shukla/
    ```
    Expected output: JSON with all 15 schema keys (`company_name`, `job_role`, `employment_type`, `internship_stipend`, `internship_duration`, `traineeship_stipend`, `fte_ctc`, `is_conditional_fte`, `bond_amount`, `location`, `eligibility`, `application_deadline`, `onboarding_date`, `application_link`, `flags`) — requires `GEMINI_API_KEY` in `.env`. Add `--csv out.csv` to export Excel-ready CSV.
 
-7. **Score eval set**
+8. **Score eval set**
    ```powershell
    python evals/score.py
    ```
@@ -119,7 +121,7 @@ synkup-deploy-ai-vivek-shukla/
 
 - **Who runs the tool:** Campus Placement Cell Coordinator (or assigned T&P representative) before sharing weekly notices with students.
 - **How often:** Weekly / whenever a new placement notice arrives (5–15 notices per week typical).
-- **What it needs:** Python 3.12+, `venv` with `requirements.txt` installed, a valid `GEMINI_API_KEY` in `.env` (free tier works at 15 RPM), and UTF-8 `.txt` placement notices.
+- **What it needs:** Python 3.12+, `venv` with `requirements.txt` installed, a valid `GEMINI_API_KEY` in `.env` (free tier works at 15 RPM), and UTF-8 `.txt` or text-based `.pdf` placement notices.
 - **How to stop it:** Press `Ctrl + C` in PowerShell to cancel a running CLI extraction. To disable API access permanently, remove `.env` or revoke the key in Google AI Studio.
 - **Who to ask:** Vivek Shukla (`https://www.synkup.ai/u/vivek-shukla` / GitHub: `VivekShukla-2504/synkup-deploy-ai-vivek-shukla`).
 - **Owner handover run:** *(TODO — log or book the date/time of the Placement Cell coordinator's first live run here, and invite them to synKup as handover contact.)*
