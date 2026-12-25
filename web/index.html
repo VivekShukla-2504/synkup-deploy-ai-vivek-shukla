@@ -687,7 +687,7 @@
     <div class="page-head">
       <div>
         <h1>Campus Placement Notice Extractor</h1>
-        <p>Upload a placement PDF or paste a WhatsApp notice to extract structured fields, source-line evidence, and clear warning flags — without guessing missing values.</p>
+        <p>Upload a placement PDF, Word (.docx), or paste a WhatsApp notice to extract structured fields, source-line evidence, and clear warning flags — without guessing missing values.</p>
       </div>
       <div class="segmented">
         <button class="seg-btn active" id="mode-single-btn">Single Notice</button>
@@ -707,9 +707,9 @@
         <div class="samples" id="sample-pills"></div>
 
         <div class="dropzone" id="dropzone">
-          <strong>Drop a .pdf or .txt file here</strong>
-          <span>or click to browse · UTF-8 text and text-based PDFs</span>
-          <input type="file" id="file-input" accept=".txt,.pdf" hidden />
+          <strong>Drop a .pdf, .docx, or .txt file here</strong>
+          <span>or click to browse · UTF-8 text, Word (.docx), and text-based PDFs</span>
+          <input type="file" id="file-input" accept=".txt,.pdf,.docx" hidden />
         </div>
 
         <textarea id="notice-text" placeholder="Paste a campus placement notice here, or select a sample above..."></textarea>
@@ -730,7 +730,7 @@
         <div id="output-area">
           <div class="empty">
             <h3>No notice extracted yet</h3>
-            <p>Select a sample, upload a <strong>.pdf / .txt</strong>, or paste notice text on the left — then click <strong>Extract Notice</strong>.</p>
+            <p>Select a sample, upload a <strong>.pdf / .docx / .txt</strong>, or paste notice text on the left — then click <strong>Extract Notice</strong>.</p>
           </div>
         </div>
       </section>
@@ -743,9 +743,9 @@
         <button class="btn-outline hidden" id="batch-csv-btn">Download Batch CSV</button>
       </div>
       <div class="dropzone" id="batch-dropzone">
-        <strong>Drop multiple .pdf or .txt notices here</strong>
+        <strong>Drop multiple .pdf, .docx, or .txt notices here</strong>
         <span>Extract all notices into one comparison table and download as Excel CSV</span>
-        <input type="file" id="batch-file-input" accept=".txt,.pdf" multiple hidden />
+        <input type="file" id="batch-file-input" accept=".txt,.pdf,.docx" multiple hidden />
       </div>
       <div id="batch-progress" class="hidden" style="margin:12px 0;">
         <div class="prog-track"><div class="prog-fill" id="batch-bar" style="width:0%"></div></div>
@@ -916,7 +916,7 @@
 
     document.getElementById("extract-btn").onclick = async () => {
       const text = ta.value.trim();
-      if (!text) { showError("[invalid_input_file] Please paste a notice or upload a .pdf/.txt file."); return; }
+      if (!text) { showError("[invalid_input_file] Please paste a notice or upload a .pdf/.docx/.txt file."); return; }
       setLoading(true);
       try {
         const res = await fetch("/api/extract", {
@@ -940,7 +940,7 @@
       document.getElementById("output-area").innerHTML = `
         <div class="empty">
           <h3>No notice extracted yet</h3>
-          <p>Select a sample, upload a <strong>.pdf / .txt</strong>, or paste notice text on the left — then click <strong>Extract Notice</strong>.</p>
+          <p>Select a sample, upload a <strong>.pdf / .docx / .txt</strong>, or paste notice text on the left — then click <strong>Extract Notice</strong>.</p>
         </div>`;
     }
 

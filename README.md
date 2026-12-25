@@ -1,6 +1,6 @@
 # Campus Placement Notice Extractor
 
-Hybrid AI extractor (`v1.1`) for the **Campus Placement Notice Extractor** SynKup project (**Extract** track). Turns messy campus placement notices (`.txt` and text-based `.pdf`) into structured JSON & Excel-ready CSV with explicit missing-value flags — using `gemini-3.5-flash-lite`, Pydantic schema validation, and deterministic Python grounding rules.
+Hybrid AI extractor (`v1.1`) for the **Campus Placement Notice Extractor** SynKup project (**Extract** track). Turns messy campus placement notices (`.txt`, `.docx`, and text-based `.pdf`) into structured JSON & Excel-ready CSV with explicit missing-value flags — using `gemini-3.5-flash-lite`, Pydantic schema validation, and deterministic Python grounding rules.
 
 - **Live Web App (NoticeIQ v1.1):** https://synkup-deploy-ai-vivek-shukla.onrender.com
 
@@ -19,7 +19,7 @@ synkup-deploy-ai-vivek-shukla/
 ├── outputs/                  # Saved raw outputs, timing & cost benchmark logs
 ├── scripts/                  # extract_v0.py (Day 3), bench_d24.py (Day 24)
 ├── src/                      # extract.py, prompt.txt, prompt_compact.txt
-├── tests/                    # test_smoke, test_spec, test_extract, test_evals, test_hardening
+├── tests/                    # test_smoke, test_spec, test_extract, test_evals, test_hardening, test_docx
 ├── web/                      # index.html (responsive Light/Dark UI)
 ├── weekly/                   # week-01.md through week-06.md
 ├── CHANGELOG.md
@@ -68,9 +68,9 @@ synkup-deploy-ai-vivek-shukla/
    ```powershell
    pytest -v
    ```
-   Expected output: `30 passed, 3 xfailed` (no API key required for tests).
+   Expected output: `33 passed, 3 xfailed` (no API key required for tests).
 
-6. **Run the Web UI (Recommended — Light/Dark theme, PDF & Batch upload)**
+6. **Run the Web UI (Recommended — Light/Dark theme, PDF, Word & Batch upload)**
    ```powershell
    python server.py
    ```
@@ -121,7 +121,7 @@ synkup-deploy-ai-vivek-shukla/
 
 - **Who runs the tool:** Campus Placement Cell Coordinator (or assigned T&P representative) before sharing weekly notices with students.
 - **How often:** Weekly / whenever a new placement notice arrives (5–15 notices per week typical).
-- **What it needs:** Python 3.12+, `venv` with `requirements.txt` installed, a valid `GEMINI_API_KEY` in `.env` (free tier works at 15 RPM), and UTF-8 `.txt` or text-based `.pdf` placement notices.
+- **What it needs:** Python 3.12+, `venv` with `requirements.txt` installed, a valid `GEMINI_API_KEY` in `.env` (free tier works at 15 RPM), and UTF-8 `.txt`, `.docx`, or text-based `.pdf` placement notices.
 - **How to stop it:** Press `Ctrl + C` in PowerShell to cancel a running CLI extraction. To disable API access permanently, remove `.env` or revoke the key in Google AI Studio.
 - **Who to ask:** Vivek Shukla (`https://www.synkup.ai/u/vivek-shukla` / GitHub: `VivekShukla-2504/synkup-deploy-ai-vivek-shukla`).
 - **Owner handover run:** *(TODO — log or book the date/time of the Placement Cell coordinator's first live run here, and invite them to synKup as handover contact.)*

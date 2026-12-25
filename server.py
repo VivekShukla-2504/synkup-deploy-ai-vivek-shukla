@@ -12,6 +12,8 @@ from __future__ import annotations
 import csv
 import io
 import time
+import xml.etree.ElementTree as ET
+import zipfile
 from pathlib import Path
 
 import uvicorn
@@ -103,6 +105,51 @@ async def api_extract(request: Request) -> JSONResponse:
         return JSONResponse({"flag": "runtime_error", "error": f"{type(exc).__name__}: check GEMINI_API_KEY in .env."}, status_code=500)
 
 
+DOCX_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+
+
+def _docx_paragraph_text(elem: ET.Element) -> str:
+    parts: list[str] = []
+    for node in elem.iter():
+        if node.tag == f"{DOCX_NS}t" and node.text:
+            parts.append(node.text)
+        elif node.tag == f"{DOCX_NS}tab":
+            parts.append("\t")
+        elif node.tag == f"{DOCX_NS}br":
+            parts.append("\n")
+    return "".join(parts).strip()
+
+
+def _extract_docx_text(raw: bytes) -> str:
+    """Extract paragraph and table text from a .docx file using stdlib only."""
+    with zipfile.ZipFile(io.BytesIO(raw)) as zf:
+        xml_bytes = zf.read("word/document.xml")
+    root = ET.fromstring(xml_bytes)
+    body = root.find(f"{DOCX_NS}body")
+    if body is None:
+        return ""
+    lines: list[str] = []
+    for child in body:
+        if child.tag == f"{DOCX_NS}p":
+            txt = _docx_paragraph_text(child)
+            if txt:
+                lines.append(txt)
+        elif child.tag == f"{DOCX_NS}tbl":
+            for row in child.findall(f"{DOCX_NS}tr"):
+                cells = []
+                for cell in row.findall(f"{DOCX_NS}tc"):
+                    cell_parts = [
+                        _docx_paragraph_text(p)
+                        for p in cell.findall(f"{DOCX_NS}p")
+                    ]
+                    cell_txt = " ".join(p for p in cell_parts if p)
+                    if cell_txt:
+                        cells.append(cell_txt)
+                if cells:
+                    lines.append(" | ".join(cells))
+    return "\n".join(lines)
+
+
 async def api_extract_file(request: Request) -> JSONResponse:
     form = await request.form()
     upload = form.get("file")
@@ -132,9 +179,27 @@ async def api_extract_file(request: Request) -> JSONResponse:
                 {"flag": "invalid_input_file", "error": "Could not read this PDF file."},
                 status_code=400,
             )
+    elif filename.lower().endswith(".docx"):
+        try:
+            text = _extract_docx_text(raw)
+            if not text.strip():
+                return JSONResponse(
+                    {"flag": "invalid_input_file", "error": "No text found in this Word (.docx) file."},
+                    status_code=400,
+                )
+        except Exception:
+            return JSONResponse(
+                {"flag": "invalid_input_file", "error": "Could not read this Word (.docx) file."},
+                status_code=400,
+            )
+    elif filename.lower().endswith(".doc"):
+        return JSONResponse(
+            {"flag": "invalid_input_file", "error": "Legacy .doc format is not supported. Please save as .docx, .pdf, or UTF-8 .txt."},
+            status_code=400,
+        )
     elif b"\x00" in raw:
         return JSONResponse(
-            {"flag": "invalid_input_file", "error": "Binary file detected. Upload a UTF-8 .txt or text-based .pdf."},
+            {"flag": "invalid_input_file", "error": "Binary file detected. Upload a UTF-8 .txt, text-based .pdf, or .docx."},
             status_code=400,
         )
     else:
