@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     :root {
+      color-scheme: light;
       --bg: #f8fafc;
       --surface: #ffffff;
       --surface-subtle: #f1f5f9;
@@ -48,6 +49,7 @@
     }
 
     html[data-theme="dark"] {
+      color-scheme: dark;
       --bg: #0b0f19;
       --surface: #111827;
       --surface-subtle: #1e293b;
@@ -226,6 +228,7 @@
       gap: 20px;
       align-items: start;
     }
+    .grid-2 > * { min-width: 0; }
     @media (max-width: 960px) {
       .grid-2 { grid-template-columns: 1fr; }
     }
@@ -330,10 +333,13 @@
     .meta-bar {
       display: flex;
       justify-content: space-between;
+      gap: 10px;
       font-size: 0.74rem;
       color: var(--dim);
       margin: 8px 0 14px;
     }
+    #source-lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #char-lbl { white-space: nowrap; flex-shrink: 0; }
 
     /* Buttons */
     .btn-primary {
@@ -438,6 +444,7 @@
       border-radius: 10px;
       padding: 12px 13px;
       background: var(--surface);
+      min-width: 0;
     }
     .kpi-lbl { font-size: 0.69rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 4px; }
     .kpi-val { font-size: 0.96rem; font-weight: 700; color: var(--text); word-break: break-word; }
@@ -462,7 +469,8 @@
     .flag-row {
       display: flex;
       align-items: center;
-      gap: 10px;
+      flex-wrap: wrap;
+      gap: 8px 10px;
       padding: 8px 11px;
       border-radius: 8px;
       font-size: 0.8rem;
@@ -492,6 +500,7 @@
       padding: 10px 12px;
       background: var(--surface);
       transition: border-color 0.14s ease;
+      min-width: 0;
     }
     .fcard:hover { border-color: var(--border-strong); }
     .fcard.null { background: var(--bg); border-style: dashed; }
@@ -622,7 +631,7 @@
 
     .hidden { display: none !important; }
     .toast {
-      position: fixed; bottom: 20px; right: 20px;
+      position: fixed; bottom: 20px; right: 20px; z-index: 100;
       background: var(--toast-bg); color: var(--toast-text);
       border: 1px solid var(--border);
       padding: 9px 15px; border-radius: 9px;
@@ -706,7 +715,7 @@
         <div class="sample-label">Quick Samples</div>
         <div class="samples" id="sample-pills"></div>
 
-        <div class="dropzone" id="dropzone">
+        <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Upload a PDF, Word, or text placement notice">
           <strong>Drop a .pdf, .docx, or .txt file here</strong>
           <span>or click to browse · UTF-8 text, Word (.docx), and text-based PDFs</span>
           <input type="file" id="file-input" accept=".txt,.pdf,.docx" hidden />
@@ -742,7 +751,7 @@
         <span class="card-title">Batch Multi-File Upload</span>
         <button class="btn-outline hidden" id="batch-csv-btn">Download Batch CSV</button>
       </div>
-      <div class="dropzone" id="batch-dropzone">
+      <div class="dropzone" id="batch-dropzone" role="button" tabindex="0" aria-label="Upload multiple PDF, Word, or text placement notices">
         <strong>Drop multiple .pdf, .docx, or .txt notices here</strong>
         <span>Extract all notices into one comparison table and download as Excel CSV</span>
         <input type="file" id="batch-file-input" accept=".txt,.pdf,.docx" multiple hidden />
@@ -894,6 +903,7 @@
 
     document.getElementById("clear-btn").onclick = () => {
       ta.value = ""; currentSource = "Pasted notice"; updateMeta();
+      document.getElementById("error-area").innerHTML = "";
     };
 
     // Mode switch
@@ -914,6 +924,7 @@
     const dz = document.getElementById("dropzone");
     const fi = document.getElementById("file-input");
     dz.onclick = () => fi.click();
+    dz.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fi.click(); } };
     dz.ondragover = (e) => { e.preventDefault(); dz.classList.add("dragover"); };
     dz.ondragleave = () => dz.classList.remove("dragover");
     dz.ondrop = (e) => { e.preventDefault(); dz.classList.remove("dragover"); if (e.dataTransfer.files[0]) handleSingleFile(e.dataTransfer.files[0]); };
@@ -1110,6 +1121,7 @@
     const bdz = document.getElementById("batch-dropzone");
     const bfi = document.getElementById("batch-file-input");
     bdz.onclick = () => bfi.click();
+    bdz.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); bfi.click(); } };
     bdz.ondragover = (e) => { e.preventDefault(); bdz.classList.add("dragover"); };
     bdz.ondragleave = () => bdz.classList.remove("dragover");
     bdz.ondrop = (e) => { e.preventDefault(); bdz.classList.remove("dragover"); handleBatch(e.dataTransfer.files); };
