@@ -74,7 +74,7 @@
 
 ### BUILT
 - **Hybrid Campus Placement Notice Extractor** (`src/extract.py` + `src/prompt.txt` + `src/prompt_compact.txt`) using `gemini-3.5-flash-lite`, Pydantic `model_validate_json`, deterministic grounding rules (`parse_cgpa`, `CONDITIONAL_FTE_RE`, `fix_corrupted_rupee`), SHA-256 hash-based batch deduplication (`process_batch`), all 6 hardened failure paths with short user messages (≤ 20 words), `retry_after` + backoff + jitter (max 3 tries), and safe structured logging (`run.log`).
-- **Automated tests & CI:** `25 passed, 3 xfailed` (verified locally & on a fresh GitHub clone; GitHub Actions CI green on `main`).
+- **Automated tests & CI:** `30 passed, 3 xfailed` *(v1.0 had `25 passed, 3 xfailed` on fresh clone; v1.1 added 5 tests for `temperature=0.0`, Hinglish caveat, CSV export, numeric parsers, and evidence quotes — GitHub Actions CI green on `main`).*
 - **Git security:** Full history scanned — **0 live API keys** and **0 private files** committed.
 - **Measured cost (Day 24, `n = 10`):** `₹0.011543 / input` (`₹11.54 / 1,000`, `₹115.43 / 10,000` ref paid-tier cost; **₹0** on Google AI Studio Free Tier).
 - **Eval scores (`evals/score.py`, `n = 8`):**

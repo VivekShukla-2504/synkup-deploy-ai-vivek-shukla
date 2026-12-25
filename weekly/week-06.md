@@ -6,9 +6,10 @@
 - **Day 28:** Verified a fresh `git clone` from GitHub passes **`25 passed, 3 xfailed in 0.68s`**, added exact missing-package & missing-API-key errors and full `## Handover` section to `README.md` (`156231a`).
 - **Day 29:** Prepared final 3-minute demo script, campus feed post draft, and `support@synkup.ai` permission email template *(manual screen+voice recording pending upload)*.
 - **Day 30:** Added `CHANGELOG.md`, completed closing page (`BUILT`, `GOT WRONG`, `NEXT WITH A WEEK`, `STILL OPEN`, + 1 plan improvement suggestion) in `docs/decisions.md`, verified links, and tagged **`v1.0`**.
+- **v1.1 Live Deployment:** Built and deployed NoticeIQ (`server.py` + responsive Light/Dark `web/index.html`) on Render (`https://synkup-deploy-ai-vivek-shukla.onrender.com`) with `.pdf`/`.txt` & batch upload, KPIs/search/filter/sort, numeric parsers, inline evidence quotes, and Hinglish caveat flag (**`30 passed, 3 xfailed`**).
 
 ## Broke
-- No new code regressions (`25 passed, 3 xfailed` on clean clone). Known model limitations remain transparently tracked (`internship_stipend 6/8`, Hinglish caveat omission).
+- No new code regressions (`v1.0`: `25 passed, 3 xfailed`; `v1.1`: `30 passed, 3 xfailed`). Known model limitations remain transparently tracked (`internship_stipend 6/8`, scanned PDFs need OCR).
 
 ## Blocked
 - Manual platform steps remain for you to publish: Day 19 peer trace, Day 27 peer read-back, Day 29 recorded video link, DocVault, and weekly synKup posts.
