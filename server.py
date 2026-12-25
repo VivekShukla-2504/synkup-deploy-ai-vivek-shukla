@@ -123,7 +123,10 @@ def _docx_paragraph_text(elem: ET.Element) -> str:
 def _extract_docx_text(raw: bytes) -> str:
     """Extract paragraph and table text from a .docx file using stdlib only."""
     with zipfile.ZipFile(io.BytesIO(raw)) as zf:
-        xml_bytes = zf.read("word/document.xml")
+        info = zf.getinfo("word/document.xml")
+        if info.file_size > 20 * 1024 * 1024:
+            raise ValueError("DOCX document.xml exceeds 20 MB uncompressed limit")
+        xml_bytes = zf.read(info)
     root = ET.fromstring(xml_bytes)
     body = root.find(f"{DOCX_NS}body")
     if body is None:
@@ -224,15 +227,27 @@ async def api_export_csv(request: Request) -> Response:
         body = await request.json()
     except Exception:
         return JSONResponse({"error": "Invalid JSON body."}, status_code=400)
-    rows = body.get("rows") or []
+    rows = body.get("rows") if isinstance(body, dict) else None
+    if not isinstance(rows, list):
+        return JSONResponse({"error": "Invalid rows payload."}, status_code=400)
     buf = io.StringIO()
     writer = csv.DictWriter(buf, fieldnames=CSV_KEYS)
     writer.writeheader()
     for item in rows:
-        flat = dict(item.get("result", item))
-        flat.update(item.get("numeric", {}))
-        flat["flags"] = "; ".join(flat.get("flags", []))
-        writer.writerow({k: flat.get(k, "") for k in CSV_KEYS})
+        if not isinstance(item, dict):
+            continue
+        base = item.get("result") if isinstance(item.get("result"), dict) else item
+        flat = dict(base)
+        if isinstance(item.get("numeric"), dict):
+            flat.update(item["numeric"])
+        raw_flags = flat.get("flags")
+        if isinstance(raw_flags, list):
+            flat["flags"] = "; ".join(str(f) for f in raw_flags)
+        elif raw_flags is None:
+            flat["flags"] = ""
+        else:
+            flat["flags"] = str(raw_flags)
+        writer.writerow({k: "" if flat.get(k) is None else flat.get(k, "") for k in CSV_KEYS})
     return Response(
         content=buf.getvalue().encode("utf-8-sig"),
         media_type="text/csv; charset=utf-8",
