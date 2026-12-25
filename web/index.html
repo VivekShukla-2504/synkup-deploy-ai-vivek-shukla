@@ -107,12 +107,13 @@
     .topbar-inner {
       max-width: 1280px;
       margin: 0 auto;
-      padding: 0 24px;
-      height: 60px;
+      padding: 10px 24px;
+      min-height: 60px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px;
+      flex-wrap: wrap;
     }
     .brand {
       display: flex;
@@ -578,9 +579,42 @@
     }
     @keyframes shimmer { to { background-position: -200% 0; } }
 
+    /* Batch responsive layout */
+    .batch-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin: 14px 0 12px;
+    }
+    .batch-toolbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      margin: 12px 0 6px;
+    }
+    .batch-search {
+      flex: 1;
+      min-width: 220px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .batch-search:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
     /* Batch table */
-    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; margin-top: 14px; background: var(--surface); }
-    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; background: var(--surface); color: var(--text); }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: 10px; margin-top: 14px; background: var(--surface); }
+    table { width: 100%; min-width: 680px; border-collapse: collapse; font-size: 0.82rem; background: var(--surface); color: var(--text); }
     th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); color: var(--text); }
     th { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); background: var(--bg); }
     tr:last-child td { border-bottom: none; }
@@ -605,6 +639,31 @@
       font-size: 0.76rem;
       color: var(--muted);
     }
+
+    /* ---------- Mobile & Tablet Responsiveness ---------- */
+    @media (max-width: 900px) {
+      .batch-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .topbar-inner { padding: 10px 14px; }
+      .nav-meta .nav-chip-hide-sm { display: none; }
+      .container { padding: 18px 14px 48px; }
+      .page-head { gap: 14px; margin-bottom: 18px; }
+      .page-head h1 { font-size: 1.38rem; }
+      .page-head p { font-size: 0.86rem; }
+      .segmented { width: 100%; }
+      .seg-btn { flex: 1; text-align: center; padding: 8px 10px; font-size: 0.8rem; }
+      .card { padding: 16px; border-radius: 12px; }
+      textarea { height: 220px; font-size: 0.78rem; }
+      .batch-kpis { grid-template-columns: 1fr; }
+      .batch-toolbar { flex-direction: column; align-items: stretch; }
+      .batch-search { min-width: 0; width: 100%; }
+      .tabs { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .tab-btn { white-space: nowrap; }
+      .actions { flex-direction: column; }
+      .actions .btn-outline { width: 100%; text-align: center; padding: 9px 12px; }
+      .toast { left: 14px; right: 14px; bottom: 14px; text-align: center; }
+    }
   </style>
 </head>
 <body>
@@ -617,8 +676,8 @@
       </div>
       <div class="nav-meta">
         <span class="nav-chip"><span class="dot"></span>API Ready</span>
-        <span class="nav-chip" id="model-chip">gemini-3.5-flash-lite · temp 0.0</span>
-        <span class="nav-chip">~₹0.0115 / notice</span>
+        <span class="nav-chip nav-chip-hide-sm" id="model-chip">gemini-3.5-flash-lite · temp 0.0</span>
+        <span class="nav-chip nav-chip-hide-sm">~₹0.0115 / notice</span>
         <button class="btn-outline" id="theme-toggle" title="Switch Light / Dark theme">Dark mode</button>
       </div>
     </div>
@@ -692,9 +751,9 @@
         <div class="prog-track"><div class="prog-fill" id="batch-bar" style="width:0%"></div></div>
         <div class="prog-meta"><span id="batch-status">Starting...</span><span id="batch-pct">0%</span></div>
       </div>
-      <div id="batch-kpis" class="kpi-grid hidden" style="margin-top:14px;grid-template-columns:repeat(4,1fr);"></div>
-      <div id="batch-toolbar" class="hidden" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:12px 0 4px;">
-        <input id="batch-search" type="text" placeholder="Search company, role, or location..." style="flex:1;min-width:220px;border:1px solid var(--border);border-radius:9px;padding:8px 12px;font-family:inherit;font-size:0.82rem;background:var(--surface);color:var(--text);outline:none;" />
+      <div id="batch-kpis" class="batch-kpis hidden"></div>
+      <div id="batch-toolbar" class="batch-toolbar hidden">
+        <input id="batch-search" class="batch-search" type="text" placeholder="Search company, role, or location..." />
         <div class="segmented">
           <button class="seg-btn active" data-bf="all">All</button>
           <button class="seg-btn" data-bf="clear">All Clear</button>
