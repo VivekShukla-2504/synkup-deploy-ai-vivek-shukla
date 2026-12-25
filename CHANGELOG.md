@@ -6,10 +6,10 @@ All notable milestones for **Campus Placement Notice Extractor** (`Extract` trac
 
 ### Added
 - **NoticeIQ Web UI (`server.py` + `web/index.html`):** Custom Starlette + Uvicorn backend and responsive Light/Dark HTML/CSS/JS frontend deployed live on Render (`https://synkup-deploy-ai-vivek-shukla.onrender.com`).
-- **PDF & Batch Multi-File Upload:** `.txt` and text-based `.pdf` drag-and-drop (`pypdf`), live KPI cards, search/filter pills, click-to-sort columns, and 1-click Excel-ready CSV export.
+- **PDF, Word (.docx) & Batch Multi-File Upload:** `.txt`, `.docx` (stdlib `zipfile` + XML parser including Word tables, with 20 MB uncompressed guard), and text-based `.pdf` drag-and-drop (`pypdf`), live KPI cards, search/filter pills, click-to-sort columns, client-side SHA-256 duplicate skip, and 1-click Excel-ready CSV export.
 - **Ground-Truth & Parsing Upgrades (`src/extract.py`):** `temperature=0.0`, `stipend_unconfirmed` Hinglish/English caveat flag, `enrich_numeric_fields()` (`stipend_monthly_inr`, `fte_ctc_min_lpa`, `fte_ctc_max_lpa`, `cgpa_min`), `find_source_evidence()` inline `L<N>:` quotes, and `write_csv()` CLI `--csv` export.
-- **Hardening & Polish (`700da23`, `aaa63dd`, `186ac47`):** Fixed Dark Mode table/toast/shimmer colors, added 10 MB upload guard, CSV error handling, `/health` endpoint, inline SVG favicon, `Ctrl + Enter` shortcut, and full mobile/tablet responsiveness.
-- **Tests:** Expanded from `25 passed, 3 xfailed` to **`30 passed, 3 xfailed`** (all passing locally & in GitHub Actions CI).
+- **Hardening & Polish (`700da23`, `aaa63dd`, `186ac47`, `a1b1166`, `9e59a5f`):** Fixed Dark Mode table/toast/shimmer colors & native `color-scheme`, added 10 MB upload guard, CSV error/null-flags safety, `/health` endpoint, inline SVG favicon, `Ctrl + Enter` shortcut, `rel="noopener noreferrer"`, clipboard/toast/overflow/accessibility fixes, and full mobile/tablet responsiveness.
+- **Tests:** Expanded from `25 passed, 3 xfailed` (`v1.0`) to **`33 passed, 3 xfailed`** (`tests/test_docx.py` added; all passing locally & in GitHub Actions CI).
 
 ## [v1.0] — 2026-12-24
 
